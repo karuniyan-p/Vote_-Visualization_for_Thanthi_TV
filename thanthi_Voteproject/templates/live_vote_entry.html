@@ -1,0 +1,747 @@
+{% extends 'base.html' %}
+{% load math_extras %}
+
+{% block title %}Thanthi TV Live Vote Counting - Breaking News{% endblock %}
+
+{% block extra_head %}
+<style>
+.constituency-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+}
+
+.constituency-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(220, 20, 60, 0.2);
+    border-color: #DC143C;
+}
+
+.constituency-card:hover .card-title {
+    color: #DC143C !important;
+}
+
+.constituency-card:hover .badge {
+    background-color: #DC143C !important;
+    transform: scale(1.05);
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: #DC143C;
+    color: white;
+}
+
+.accordion-button:focus {
+    box-shadow: 0 0 0 0.25rem rgba(220, 20, 60, 0.25);
+}
+
+.accordion-button {
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+}
+
+.accordion-item {
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.accordion-body {
+    background: linear-gradient(145deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.district-header {
+    background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.constituency-search-card {
+    transition: all 0.2s ease;
+    border: 1px solid #dee2e6;
+}
+
+.constituency-search-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 20, 60, 0.2);
+    border-color: #DC143C;
+}
+
+.max-height-400 {
+    max-height: 400px;
+}
+
+.overflow-auto {
+    overflow-y: auto;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-3">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header thanthi-red text-white">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4><i class="fas fa-broadcast-tower"></i> Thanthi TV Live Vote Counting</h4>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="live-badge">
+                                    <i class="fas fa-dot-circle"></i> LIVE
+                                </span>
+                                {% if selected_constituency %}
+                                    <h5 class="mb-0">{{ selected_constituency.name }} ({{ selected_constituency.district.name }})</h5>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            {% if current_batch %}
+                                <h5>Batch {{ batch_number }}/{{ total_batches }}</h5>
+                                <small>Rounds {{ current_batch.start_round }} - {{ current_batch.end_round }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Enhanced Constituency Selection -->
+                    <form method="get" class="mb-4" id="constituencyForm">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="district" class="form-label">Select District:</label>
+                                <select name="district" class="form-select" id="district" onchange="loadConstituencies()">
+                                    <option value="">Select District</option>
+                                    {% for district in districts %}
+                                        <option value="{{ district.id }}" {% if selected_district and district.id == selected_district.id %}selected{% endif %}>
+                                            {{ district.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="constituency" class="form-label">Select Constituency:</label>
+                                <div class="input-group">
+                                    <select name="constituency" class="form-select" id="constituency" onchange="this.form.submit()">
+                                        <option value="">Select Constituency</option>
+                                        {% if selected_constituency %}
+                                            <option value="{{ selected_constituency.id }}" selected>
+                                                {{ selected_constituency.name }} ({{ selected_constituency.constituency_type }})
+                                            </option>
+                                        {% endif %}
+                                    </select>
+                                    <button type="button" class="btn btn-outline-secondary" id="searchConstituencyBtn" 
+                                            data-bs-toggle="modal" data-bs-target="#constituencySearchModal">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">Or click search to find from all 223 constituencies</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="batch" class="form-label">Batch Number:</label>
+                                <input type="number" name="batch" class="form-control" placeholder="Batch Number (1-18)" value="{{ batch_number }}" min="1" max="18">
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Quick Access to Popular Constituencies -->
+                    {% if not selected_constituency %}
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="fas fa-star"></i> Quick Access - Major Constituencies</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Chennai Central')">
+                                                Chennai Central
+                                            </button>
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Madurai Central')">
+                                                Madurai Central
+                                            </button>
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Coimbatore North')">
+                                                Coimbatore North
+                                            </button>
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Salem North')">
+                                                Salem North
+                                            </button>
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Tiruchirappalli East')">
+                                                Trichy East
+                                            </button>
+                                        </div>
+                                        <div class="col-md-2 mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="quickSelectConstituency('Erode East')">
+                                                Erode East
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- All Constituencies Display -->
+                    {% if not selected_constituency %}
+                    <!-- Summary Stats -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="district-header text-center">
+                                <h3><i class="fas fa-chart-bar me-2"></i>Tamil Nadu Election Coverage Statistics</h3>
+                                <div class="row mt-3">
+                                    <div class="col-md-3">
+                                        <h4>{{ districts.count }}</h4>
+                                        <p class="mb-0">Total Districts</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4>223</h4>
+                                        <p class="mb-0">Assembly Constituencies</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4>1,115</h4>
+                                        <p class="mb-0">Total Candidates</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <h4>Live Coverage</h4>
+                                        <p class="mb-0">Thanthi TV 2025</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h4 class="text-danger mb-3">
+                                <i class="fas fa-map-marked-alt me-2"></i>
+                                All Tamil Nadu Constituencies by District
+                            </h4>
+                            <p class="text-muted mb-3">
+                                Browse all 223 Assembly constituencies across 38 districts in Tamil Nadu. 
+                                Click on any constituency card to start live vote counting for that area.
+                            </p>
+                            
+                            <div class="accordion" id="constituenciesAccordion">
+                                {% for district_data in districts_with_constituencies %}
+                                <div class="accordion-item border-danger mb-2">
+                                    <h2 class="accordion-header" id="heading{{ district_data.district.id }}">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                                data-bs-target="#collapse{{ district_data.district.id }}" 
+                                                aria-expanded="false" aria-controls="collapse{{ district_data.district.id }}">
+                                            <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                                <div>
+                                                    <strong><i class="fas fa-map-marker-alt me-2"></i>{{ district_data.district.name }} District</strong>
+                                                    <br>
+                                                    <small class="text-muted">Click to view constituencies in this district</small>
+                                                </div>
+                                                <div class="text-end">
+                                                    <span class="badge bg-danger fs-6">{{ district_data.constituencies.count }} Constituencies</span>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="collapse{{ district_data.district.id }}" class="accordion-collapse collapse" 
+                                         aria-labelledby="heading{{ district_data.district.id }}" 
+                                         data-bs-parent="#constituenciesAccordion">
+                                        <div class="accordion-body bg-light">
+                                            <div class="row g-3">
+                                                {% for constituency in district_data.constituencies %}
+                                                <div class="col-md-4 col-lg-3">
+                                                    <div class="card border-primary h-100 constituency-card" 
+                                                         onclick="selectConstituency('{{ constituency.id }}', '{{ district_data.district.id }}')">
+                                                        <div class="card-body d-flex flex-column p-3">
+                                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                                <h6 class="card-title text-primary mb-0">{{ constituency.name }}</h6>
+                                                                <span class="badge bg-success ms-1">
+                                                                    <i class="fas fa-mouse-pointer"></i>
+                                                                </span>
+                                                            </div>
+                                                            <p class="card-text small text-muted mb-2">
+                                                                <i class="fas fa-building"></i> {{ constituency.constituency_type }}
+                                                            </p>
+                                                            <div class="mt-auto">
+                                                                <div class="d-flex justify-content-between align-items-center">
+                                                                    <small class="text-success">
+                                                                        <i class="fas fa-users"></i> 5 Candidates
+                                                                    </small>
+                                                                    <span class="badge bg-primary">
+                                                                        Select <i class="fas fa-arrow-right"></i>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="mt-3 text-center">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-info-circle"></i> 
+                                                    Total {{ district_data.constituencies.count }} constituencies in {{ district_data.district.name }} District
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if selected_constituency and candidates %}
+                        <!-- Batch Navigation -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="btn-toolbar justify-content-between" role="toolbar">
+                                    <div class="btn-group" role="group">
+                                        {% if batch_number > 1 %}
+                                            <a href="?constituency={{ selected_constituency.id }}&batch={{ batch_number|add:-1 }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-chevron-left"></i> Previous Batch
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if batch_number < total_batches %}
+                                            <a href="?constituency={{ selected_constituency.id }}&batch={{ batch_number|add:1 }}" 
+                                               class="btn btn-outline-primary">
+                                                Next Batch <i class="fas fa-chevron-right"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="btn-group" role="group">
+                                        <span class="btn btn-outline-info disabled">
+                                            Progress: {{ batch_number }}/{{ total_batches }} batches
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Round-wise Vote Entry Form -->
+                        <form method="post" id="liveVoteForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="constituency" value="{{ selected_constituency.id }}">
+                            <input type="hidden" name="batch_number" value="{{ batch_number }}">
+                            
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th style="width: 250px;">Candidate / Party</th>
+                                            {% for round_num in round_range %}
+                                                <th class="text-center" style="width: 80px;">
+                                                    Round<br>{{ round_num }}
+                                                </th>
+                                            {% endfor %}
+                                            <th class="text-center" style="width: 100px;">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for candidate in candidates %}
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <span class="badge me-2 party-badge" data-party="{{ candidate.party.short_name }}">
+                                                            {{ candidate.party.short_name }}
+                                                        </span>
+                                                        <div>
+                                                            <strong>{{ candidate.name }}</strong><br>
+                                                            <small class="text-muted">{{ candidate.party.symbol }}</small>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                {% for round_num in round_range %}
+                                                    <td>
+                                                        <input type="number" 
+                                                               name="candidate_{{ candidate.id }}_round_{{ round_num }}"
+                                                               class="form-control form-control-sm text-center vote-input"
+                                                               data-candidate="{{ candidate.id }}"
+                                                               value="{{ round_data|get_item:round_num|get_item:candidate.id }}"
+                                                               min="0" 
+                                                               style="width: 70px;">
+                                                    </td>
+                                                {% endfor %}
+                                                <td class="text-center">
+                                                    <strong class="candidate-total" data-candidate="{{ candidate.id }}">0</strong>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot class="table-secondary">
+                                        <tr>
+                                            <td><strong>Round Totals:</strong></td>
+                                            {% for round_num in round_range %}
+                                                <td class="text-center">
+                                                    <strong class="round-total" data-round="{{ round_num }}">0</strong>
+                                                </td>
+                                            {% endfor %}
+                                            <td class="text-center">
+                                                <strong id="grandTotal">0</strong>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            
+                            <!-- Submit and Navigation Buttons -->
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            {% if batch_number > 1 %}
+                                                <a href="?constituency={{ selected_constituency.id }}&batch={{ batch_number|add:-1 }}" 
+                                                   class="btn btn-secondary">
+                                                    <i class="fas fa-chevron-left"></i> Previous Batch
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div>
+                                            <button type="submit" class="btn btn-success btn-lg">
+                                                <i class="fas fa-save"></i> Save Batch {{ batch_number }}
+                                            </button>
+                                        </div>
+                                        
+                                        <div>
+                                            {% if batch_number < total_batches %}
+                                                <button type="button" class="btn btn-warning" onclick="saveAndNext()">
+                                                    Save & Next <i class="fas fa-chevron-right"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <h5><i class="fas fa-info-circle"></i> Select Constituency</h5>
+                            <p>Choose a district and constituency to start live vote counting.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Constituency Search Modal -->
+<div class="modal fade" id="constituencySearchModal" tabindex="-1" aria-labelledby="constituencySearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header thanthi-red text-white">
+                <h5 class="modal-title" id="constituencySearchModalLabel">
+                    <i class="fas fa-search"></i> Search Constituencies
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" class="form-control form-control-lg" id="constituencySearchInput" 
+                           placeholder="Type constituency name... (e.g., Chennai Central, Madurai, Coimbatore)">
+                </div>
+                <div class="mb-3">
+                    <select class="form-select" id="districtFilter">
+                        <option value="">All Districts</option>
+                        {% for district in districts %}
+                            <option value="{{ district.name }}">{{ district.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="searchResults" class="max-height-400 overflow-auto">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.party-badge[data-party="DMK"] { background-color: #FF0000 !important; }
+.party-badge[data-party="AIADMK"] { background-color: #00FF00 !important; }
+.party-badge[data-party="BJP"] { background-color: #FF9900 !important; }
+.party-badge[data-party="TVK"] { background-color: #800080 !important; }
+.party-badge[data-party="NTK"] { background-color: #FFD700 !important; }
+.party-badge[data-party="INC"] { background-color: #19AAED !important; }
+.party-badge { background-color: #6c757d !important; }
+</style>
+
+<script>
+// Live vote calculation script
+$(document).ready(function() {
+    const currentBatch = {
+        start_round: {{ current_batch.start_round|default:1 }},
+        end_round: {{ current_batch.end_round|default:14 }}
+    };
+    
+    function calculateTotals() {
+        // Calculate candidate totals
+        $('.candidate-total').each(function() {
+            const candidateId = $(this).data('candidate');
+            let candidateTotal = 0;
+            
+            $(`input[data-candidate="${candidateId}"]`).each(function() {
+                const value = parseInt($(this).val()) || 0;
+                candidateTotal += value;
+            });
+            
+            $(`.candidate-total[data-candidate="${candidateId}"]`).text(candidateTotal.toLocaleString());
+        });
+        
+        // Calculate round totals
+        for (let roundNum = currentBatch.start_round; roundNum <= currentBatch.end_round; roundNum++) {
+            let roundTotal = 0;
+            $(`input[name$="_round_${roundNum}"]`).each(function() {
+                const value = parseInt($(this).val()) || 0;
+                roundTotal += value;
+            });
+            $(`.round-total[data-round="${roundNum}"]`).text(roundTotal.toLocaleString());
+        }
+        
+        // Calculate grand total
+        let grandTotal = 0;
+        $('.vote-input').each(function() {
+            const value = parseInt($(this).val()) || 0;
+            grandTotal += value;
+        });
+        $('#grandTotal').text(grandTotal.toLocaleString());
+    }
+    
+    // Recalculate on input change
+    $('.vote-input').on('input', calculateTotals);
+    
+    // Initial calculation
+    calculateTotals();
+});
+
+// Constituency loading
+function loadConstituencies() {
+    const districtId = $('#district').val();
+    if (districtId) {
+        $.get('/get-constituencies/', {district_id: districtId}, function(data) {
+            const constituencySelect = $('#constituency');
+            const selectedConstituency = '{{ selected_constituency.id|default:"" }}';
+            
+            constituencySelect.empty();
+            constituencySelect.append('<option value="">Select Constituency</option>');
+            
+            $.each(data, function(index, constituency) {
+                const selected = constituency.id == selectedConstituency ? 'selected' : '';
+                constituencySelect.append(
+                    '<option value="' + constituency.id + '" ' + selected + '>' + 
+                    constituency.name + ' (' + constituency.constituency_type + ')</option>'
+                );
+            });
+        }).fail(function() {
+            console.error('Failed to load constituencies');
+            $('#constituency').html('<option value="">Error loading constituencies</option>');
+        });
+    } else {
+        $('#constituency').empty().append('<option value="">Select Constituency</option>');
+    }
+}
+
+// Load constituencies on page load if district is selected
+$(document).ready(function() {
+    const selectedDistrict = $('#district').val();
+    if (selectedDistrict) {
+        loadConstituencies();
+    }
+});
+
+$('#district').change(loadConstituencies);
+});
+
+// Live calculation of totals
+$(document).ready(function() {
+    function calculateTotals() {
+        // Calculate candidate totals
+        $('.vote-input').each(function() {
+            const candidateId = $(this).data('candidate');
+            let candidateTotal = 0;
+            
+            $(`input[data-candidate="${candidateId}"]`).each(function() {
+                const value = parseInt($(this).val()) || 0;
+                candidateTotal += value;
+            });
+            
+            $(`.candidate-total[data-candidate="${candidateId}"]`).text(candidateTotal.toLocaleString());
+        });
+        
+        // Calculate round totals
+        {% if current_batch %}
+            {% for round_num in current_batch.start_round|to:current_batch.end_round %}
+                let round{{ round_num }}Total = 0;
+                $('input[name$="_round_{{ round_num }}"]').each(function() {
+                    const value = parseInt($(this).val()) || 0;
+                    round{{ round_num }}Total += value;
+                });
+                $('.round-total[data-round="{{ round_num }}"]').text(round{{ round_num }}Total.toLocaleString());
+            {% endfor %}
+        {% endif %}
+        
+        // Calculate grand total
+        let grandTotal = 0;
+        $('.vote-input').each(function() {
+            const value = parseInt($(this).val()) || 0;
+            grandTotal += value;
+        });
+        $('#grandTotal').text(grandTotal.toLocaleString());
+    }
+    
+    // Recalculate on input change
+    $('.vote-input').on('input', calculateTotals);
+    
+    // Initial calculation
+    calculateTotals();
+});
+
+// Save and proceed to next batch
+function saveAndNext() {
+    $('#liveVoteForm').submit();
+}
+
+// Function to select constituency from the card view
+function selectConstituency(constituencyId, districtId) {
+    window.location.href = `?constituency=${constituencyId}&district=${districtId}&batch=1`;
+}
+
+// Quick select functionality for popular constituencies
+function quickSelectConstituency(constituencyName) {
+    // Search for the constituency by name and redirect
+    $.get('/api/search-constituency/', {name: constituencyName}, function(data) {
+        if (data.id) {
+            window.location.href = `?constituency=${data.id}&district=${data.district_id}&batch=1`;
+        }
+    }).fail(function() {
+        // Fallback: search in the current page data
+        const constituencies = [];
+        {% for district_data in districts_with_constituencies %}
+            {% for constituency in district_data.constituencies %}
+                constituencies.push({
+                    id: {{ constituency.id }},
+                    name: "{{ constituency.name }}",
+                    district_id: {{ district_data.district.id }}
+                });
+            {% endfor %}
+        {% endfor %}
+        
+        const found = constituencies.find(c => c.name.toLowerCase().includes(constituencyName.toLowerCase()));
+        if (found) {
+            window.location.href = `?constituency=${found.id}&district=${found.district_id}&batch=1`;
+        } else {
+            alert('Constituency not found: ' + constituencyName);
+        }
+    });
+}
+
+// Enhanced constituency search modal functionality
+$(document).ready(function() {
+    // Prepare constituency data for search
+    const allConstituencies = [];
+    {% for district_data in districts_with_constituencies %}
+        {% for constituency in district_data.constituencies %}
+            allConstituencies.push({
+                id: {{ constituency.id }},
+                name: "{{ constituency.name }}",
+                district: "{{ district_data.district.name }}",
+                district_id: {{ district_data.district.id }},
+                type: "{{ constituency.constituency_type }}"
+            });
+        {% endfor %}
+    {% endfor %}
+    
+    function displaySearchResults(constituencies) {
+        const resultsContainer = $('#searchResults');
+        resultsContainer.empty();
+        
+        if (constituencies.length === 0) {
+            resultsContainer.html('<div class="alert alert-info">No constituencies found matching your search.</div>');
+            return;
+        }
+        
+        let html = '<div class="row">';
+        constituencies.forEach(function(constituency) {
+            html += `
+                <div class="col-md-6 mb-2">
+                    <div class="card constituency-search-card h-100" style="cursor: pointer;" 
+                         onclick="selectConstituencyFromModal(${constituency.id}, ${constituency.district_id})">
+                        <div class="card-body py-2">
+                            <h6 class="card-title mb-1 text-primary">${constituency.name}</h6>
+                            <small class="text-muted">${constituency.district} District</small>
+                            <span class="badge bg-secondary ms-2">${constituency.type}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        resultsContainer.html(html);
+    }
+    
+    function filterConstituencies() {
+        const searchTerm = $('#constituencySearchInput').val().toLowerCase();
+        const selectedDistrict = $('#districtFilter').val();
+        
+        let filtered = allConstituencies.filter(function(constituency) {
+            const matchesSearch = constituency.name.toLowerCase().includes(searchTerm);
+            const matchesDistrict = !selectedDistrict || constituency.district === selectedDistrict;
+            return matchesSearch && matchesDistrict;
+        });
+        
+        // Sort by name
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+        
+        displaySearchResults(filtered);
+    }
+    
+    // Event listeners for search
+    $('#constituencySearchInput').on('input', filterConstituencies);
+    $('#districtFilter').on('change', filterConstituencies);
+    
+    // Show all constituencies when modal opens
+    $('#constituencySearchModal').on('show.bs.modal', function() {
+        $('#constituencySearchInput').val('');
+        $('#districtFilter').val('');
+        displaySearchResults(allConstituencies);
+    });
+    
+    // Focus on search input when modal opens
+    $('#constituencySearchModal').on('shown.bs.modal', function() {
+        $('#constituencySearchInput').focus();
+    });
+});
+
+function selectConstituencyFromModal(constituencyId, districtId) {
+    $('#constituencySearchModal').modal('hide');
+    window.location.href = `?constituency=${constituencyId}&district=${districtId}&batch=1`;
+}
+
+// Auto-save functionality (optional)
+let autoSaveTimer;
+$('.vote-input').on('input', function() {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(function() {
+        // Optional: Auto-save draft
+        console.log('Auto-save triggered');
+    }, 3000);
+});
+</script>
+{% endblock %}

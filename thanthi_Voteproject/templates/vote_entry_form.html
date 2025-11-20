@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vote Entry - Thanthi TV{% endblock %}
+
+{% block extra_head %}
+<style>
+    .constituency-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    .constituency-card {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .constituency-card:hover {
+        border-color: #DC143C;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .constituency-card.selected {
+        border-color: #DC143C;
+        background-color: #fff5f5;
+    }
+    .thanthi-header {
+        background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+        color: white;
+        border-radius: 10px 10px 0 0;
+    }
+    .vote-form-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header thanthi-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Vote Entry System - Thanthi TV
+                        <span class="badge bg-light text-danger ms-2">LIVE</span>
+                    </h3>
+                    <p class="mb-0 mt-1">Enter vote data for Tamil Nadu constituencies</p>
+                </div>
+                
+                <div class="card-body">
+                    <!-- District Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="district" class="form-label fw-bold">
+                                <i class="fas fa-map-marker-alt text-danger"></i> Select District:
+                            </label>
+                            <select class="form-select form-select-lg" id="district" onchange="loadConstituencies()">
+                                <option value="">Choose District...</option>
+                                {% for district in districts %}
+                                    <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-info-circle text-info"></i> Quick Stats:
+                            </label>
+                            <div class="alert alert-info mb-0">
+                                <strong>Total Districts:</strong> {{ districts.count }}<br>
+                                <strong>Total Constituencies:</strong> <span id="totalConstituencies">Select district to view</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Constituencies Grid -->
+                    <div id="constituenciesSection" style="display: none;">
+                        <h4 class="text-danger mb-3">
+                            <i class="fas fa-landmark me-2"></i>
+                            Select Constituency:
+                        </h4>
+                        <div id="constituenciesGrid" class="constituency-grid">
+                            <!-- Constituencies will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Vote Entry Form -->
+                    <div id="voteEntrySection" style="display: none;" class="vote-form-section">
+                        <h4 class="text-success mb-3">
+                            <i class="fas fa-vote-yea me-2"></i>
+                            Enter Vote Data for: <span id="selectedConstituencyName"></span>
+                        </h4>
+                        
+                        <form method="post" id="voteEntryForm">
+                            {% csrf_token %}
+                            <input type="hidden" id="selectedConstituency" name="constituency">
+                            
+                            <div class="row">
+                                <!-- Candidate Selection -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="candidate" class="form-label fw-bold">
+                                        <i class="fas fa-user-tie text-primary"></i> Select Candidate:
+                                    </label>
+                                    <select class="form-select form-select-lg" id="candidate" name="candidate" required>
+                                        <option value="">Choose Candidate...</option>
+                                    </select>
+                                </div>
+
+                                <!-- Vote Count -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="vote_count" class="form-label fw-bold">
+                                        <i class="fas fa-calculator text-success"></i> Vote Count:
+                                    </label>
+                                    <input type="number" class="form-control form-control-lg" 
+                                           id="vote_count" name="vote_count" 
+                                           placeholder="Enter vote count" min="0" required>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Total Votes -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="total_votes_in_constituency" class="form-label fw-bold">
+                                        <i class="fas fa-users text-warning"></i> Total Votes in Constituency:
+                                    </label>
+                                    <input type="number" class="form-control form-control-lg" 
+                                           id="total_votes_in_constituency" name="total_votes_in_constituency" 
+                                           placeholder="Total votes polled" min="1" required>
+                                </div>
+
+                                <!-- Vote Percentage -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-percentage text-info"></i> Vote Percentage:
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control form-control-lg" 
+                                               id="vote_percentage" readonly placeholder="Auto-calculated">
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Buttons -->
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-danger btn-lg px-5 me-3">
+                                        <i class="fas fa-save me-2"></i>
+                                        Save Vote Data
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-lg px-4" onclick="resetForm()">
+                                        <i class="fas fa-undo me-2"></i>
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+{% if messages %}
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    {% for message in messages %}
+    <div class="toast show align-items-center text-white {% if message.tags == 'success' %}bg-success{% elif message.tags == 'error' %}bg-danger{% else %}bg-warning{% endif %} border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Save Vote Data / வாக்கு தகவல்களை சேமிக்கவும்
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Add Candidates Link -->
+            <div class="text-center mt-3">
+                <a href="/admin/app1/candidate/add/" target="_blank" class="btn btn-outline-secondary">
+                    <i class="fas fa-plus"></i> Add New Candidate
+                </a>
+                <a href="/admin/app1/party/add/" target="_blank" class="btn btn-outline-secondary">
+                    <i class="fas fa-plus"></i> Add New Party
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let selectedConstituencyId = null;
+
+function loadConstituencies() {
+    const districtId = document.getElementById('district').value;
+    const constituenciesSection = document.getElementById('constituenciesSection');
+    const constituenciesGrid = document.getElementById('constituenciesGrid');
+    const totalConstituencies = document.getElementById('totalConstituencies');
+    
+    if (!districtId) {
+        constituenciesSection.style.display = 'none';
+        document.getElementById('voteEntrySection').style.display = 'none';
+        totalConstituencies.textContent = 'Select district to view';
+        return;
+    }
+    
+    fetch(`/get-constituencies/?district_id=${districtId}`)
+        .then(response => response.json())
+        .then(data => {
+            constituenciesGrid.innerHTML = '';
+            totalConstituencies.textContent = data.length;
+            
+            data.forEach(constituency => {
+                const card = document.createElement('div');
+                card.className = 'constituency-card';
+                card.onclick = () => selectConstituency(constituency.id, constituency.name);
+                
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 fw-bold">${constituency.name}</h6>
+                            <small class="text-muted">${constituency.constituency_type} Constituency</small>
+                        </div>
+                        <i class="fas fa-chevron-right text-danger"></i>
+                    </div>
+                `;
+                
+                constituenciesGrid.appendChild(card);
+            });
+            
+            constituenciesSection.style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error loading constituencies:', error);
+            alert('Error loading constituencies. Please try again.');
+        });
+}
+
+function selectConstituency(constituencyId, constituencyName) {
+    // Remove previous selection
+    document.querySelectorAll('.constituency-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Mark current selection
+    event.target.closest('.constituency-card').classList.add('selected');
+    
+    selectedConstituencyId = constituencyId;
+    document.getElementById('selectedConstituency').value = constituencyId;
+    document.getElementById('selectedConstituencyName').textContent = constituencyName;
+    
+    // Load candidates for this constituency
+    loadCandidates(constituencyId);
+    
+    // Show vote entry form
+    document.getElementById('voteEntrySection').style.display = 'block';
+    
+    // Scroll to form
+    document.getElementById('voteEntrySection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function loadCandidates(constituencyId) {
+    fetch(`/get-candidates/?constituency_id=${constituencyId}`)
+        .then(response => response.json())
+        .then(data => {
+            const candidateSelect = document.getElementById('candidate');
+            candidateSelect.innerHTML = '<option value="">Choose Candidate...</option>';
+            
+            data.forEach(candidate => {
+                const option = document.createElement('option');
+                option.value = candidate.id;
+                option.textContent = `${candidate.name} (${candidate.party__short_name})`;
+                candidateSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading candidates:', error);
+            alert('Error loading candidates. Please try again.');
+        });
+}
+
+function resetForm() {
+    document.getElementById('voteEntryForm').reset();
+    document.getElementById('vote_percentage').value = '';
+    selectedConstituencyId = null;
+    
+    // Reset UI
+    document.querySelectorAll('.constituency-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    document.getElementById('voteEntrySection').style.display = 'none';
+}
+
+// Auto-calculate vote percentage
+function calculatePercentage() {
+    const voteCount = parseInt(document.getElementById('vote_count').value) || 0;
+    const totalVotes = parseInt(document.getElementById('total_votes_in_constituency').value) || 0;
+    
+    if (totalVotes > 0) {
+        const percentage = (voteCount / totalVotes * 100).toFixed(2);
+        document.getElementById('vote_percentage').value = percentage;
+    } else {
+        document.getElementById('vote_percentage').value = '';
+    }
+}
+
+// Form validation
+document.getElementById('voteEntryForm').addEventListener('submit', function(e) {
+    const voteCount = parseInt(document.getElementById('vote_count').value) || 0;
+    const totalVotes = parseInt(document.getElementById('total_votes_in_constituency').value) || 0;
+    
+    if (voteCount > totalVotes) {
+        e.preventDefault();
+        alert('Vote count cannot be greater than total votes in constituency!');
+        return false;
+    }
+});
+
+// Add event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('vote_count').addEventListener('input', calculatePercentage);
+    document.getElementById('total_votes_in_constituency').addEventListener('input', calculatePercentage);
+    
+    // Auto-hide toasts
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(toast => {
+        setTimeout(() => {
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.hide();
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

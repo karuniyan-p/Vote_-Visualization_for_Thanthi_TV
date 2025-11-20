@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+
+{% block title %}Thanthi TV Live Results - Breaking News{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-3">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header thanthi-red text-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <h4><i class="fas fa-tv"></i> Thanthi TV Live Election Results</h4>
+                            <span class="live-badge">
+                                <i class="fas fa-dot-circle"></i> LIVE
+                            </span>
+                        </div>
+                        <div class="text-end">
+                            <small id="lastUpdated">Tamil Nadu Election Results 2025</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    
+                    {% if constituencies_data %}
+                        {% for data in constituencies_data %}
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5>{{ data.constituency.name }} ({{ data.constituency.district.name }})</h5>
+                                            <small>{{ data.constituency.constituency_type }} Constituency</small>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="progress mb-2" style="height: 20px;">
+                                                <div class="progress-bar bg-warning progress-width" role="progressbar" 
+                                                     data-width="{{ data.progress }}" 
+                                                     aria-valuenow="{{ data.progress }}" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="100">
+                                                    {{ data.progress|floatformat:1 }}% Counted
+                                                </div>
+                                            </div>
+                                            <small>{{ data.batches_counted }}/{{ data.total_batches }} batches</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <!-- Results Table -->
+                                        <div class="col-md-8">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped">
+                                                    <thead class="table-dark">
+                                                        <tr>
+                                                            <th>Rank</th>
+                                                            <th>Candidate</th>
+                                                            <th>Party</th>
+                                                            <th>Votes</th>
+                                                            <th>%</th>
+                                                            <th>Visual</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for result in data.results %}
+                                                            <tr {% if forloop.first %}class="table-warning"{% endif %}>
+                                                                <td>
+                                                                    {% if forloop.first %}
+                                                                        <i class="fas fa-crown text-warning"></i> {{ forloop.counter }}
+                                                                    {% else %}
+                                                                        {{ forloop.counter }}
+                                                                    {% endif %}
+                                                                </td>
+                                                                <td>
+                                                                    <strong>{{ result.candidate.name }}</strong>
+                                                                    {% if forloop.first %}
+                                                                        <span class="badge bg-success ms-2">LEADING</span>
+                                                                    {% endif %}
+                                                                </td>
+                                                                <td>
+                                                                    <span class="badge party-badge" data-party="{{ result.candidate.party.short_name }}">
+                                                                        {{ result.candidate.party.short_name }}
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <strong class="text-primary">{{ result.current_votes|floatformat:0 }}</strong>
+                                                                </td>
+                                                                <td>
+                                                                    <strong>{{ result.current_percentage|floatformat:1 }}%</strong>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="progress" style="height: 20px; width: 100px;">
+                                                                        <div class="progress-bar progress-width {% if forloop.first %}bg-success{% else %}bg-primary{% endif %}" 
+                                                                             role="progressbar" 
+                                                                             data-width="{{ result.current_percentage }}"
+                                                                             aria-valuenow="{{ result.current_percentage }}" 
+                                                                             aria-valuemin="0" 
+                                                                             aria-valuemax="100">
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Live Chart -->
+                                        <div class="col-md-4">
+                                            <div class="card">
+                                                <div class="card-header bg-info text-white">
+                                                    <h6>Live Vote Share</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <canvas id="liveChart{{ data.constituency.id }}" width="300" height="300"></canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Quick Stats -->
+                                    <div class="row mt-3">
+                                        <div class="col-md-3">
+                                            <div class="card bg-light text-center">
+                                                <div class="card-body">
+                                                    <h5 class="text-primary">
+                                                        {% for result in data.results %}
+                                                            {% if forloop.first %}{{ result.current_votes|floatformat:0 }}{% endif %}
+                                                        {% endfor %}
+                                                    </h5>
+                                                    <small>Leading Votes</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card bg-light text-center">
+                                                <div class="card-body">
+                                                    <h5 class="text-success">
+                                                        {% if data.results|length > 1 %}
+                                                            {% with first_votes=data.results.0.current_votes second_votes=data.results.1.current_votes %}
+                                                                {% widthratio first_votes 1 1 as first_int %}
+                                                                {% widthratio second_votes 1 1 as second_int %}
+                                                                {{ data.margin|default:"-" }}
+                                                            {% endwith %}
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </h5>
+                                                    <small>Margin</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card bg-light text-center">
+                                                <div class="card-body">
+                                                    <h5 class="text-warning">{{ data.results|length }}</h5>
+                                                    <small>Candidates</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="card bg-light text-center">
+                                                <div class="card-body">
+                                                    <h5 class="text-info">
+                                                        {% for result in data.results %}
+                                                            {% if forloop.first %}{{ result.current_percentage|floatformat:1 }}%{% endif %}
+                                                        {% endfor %}
+                                                    </h5>
+                                                    <small>Vote Share</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+                        <!-- Auto-refresh notice -->
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-sync-alt fa-spin"></i> 
+                            Live results update automatically every 30 seconds
+                        </div>
+                        
+                    {% else %}
+                        <div class="alert alert-warning text-center">
+                            <h5><i class="fas fa-exclamation-triangle"></i> No Live Data Available</h5>
+                            <p>No constituencies have started live counting yet.</p>
+                            <a href="{% url 'live_vote_entry' %}" class="btn btn-primary">
+                                <i class="fas fa-broadcast-tower"></i> Start Live Counting
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+.party-badge[data-party="DMK"] { background-color: #FF0000 !important; }
+.party-badge[data-party="AIADMK"] { background-color: #00FF00 !important; }
+.party-badge[data-party="BJP"] { background-color: #FF9900 !important; }
+.party-badge[data-party="TVK"] { background-color: #800080 !important; }
+.party-badge[data-party="NTK"] { background-color: #FFD700 !important; }
+.party-badge[data-party="INC"] { background-color: #19AAED !important; }
+.party-badge { background-color: #6c757d !important; }
+</style>
+
+<script>
+$(document).ready(function() {
+    // Set progress bar widths
+    $('.progress-width').each(function() {
+        const width = $(this).data('width');
+        $(this).css('width', width + '%');
+    });
+    
+    // Create charts for each constituency
+    {% for data in constituencies_data %}
+        createLiveChart{{ data.constituency.id }}();
+    {% endfor %}
+    
+    // Auto-refresh every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+    
+    // Add live timestamp
+    setInterval(function() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString();
+        $('.card-header h4').html('<i class="fas fa-tv"></i> Live Election Results - News Channel Display <small class="ms-3">Last Updated: ' + timeStr + '</small>');
+    }, 1000);
+});
+
+const partyColors = {
+    'DMK': '#FF0000',
+    'AIADMK': '#00FF00', 
+    'BJP': '#FF9900',
+    'TVK': '#800080',
+    'NTK': '#FFD700',
+    'INC': '#19AAED'
+};
+
+function getPartyColor(party) {
+    return partyColors[party] || '#6c757d';
+}
+
+{% for data in constituencies_data %}
+function createLiveChart{{ data.constituency.id }}() {
+    const ctx = document.getElementById('liveChart{{ data.constituency.id }}').getContext('2d');
+    
+    const chartData = {
+        labels: [
+            {% for result in data.results %}
+            '{{ result.candidate.name|escapejs }} ({{ result.candidate.party.short_name|escapejs }})'{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        datasets: [{
+            data: [
+                {% for result in data.results %}
+                {{ result.current_votes }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            backgroundColor: [
+                {% for result in data.results %}
+                getPartyColor('{{ result.candidate.party.short_name|escapejs }}'){% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            borderWidth: 2
+        }]
+    };
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.raw;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return label + ': ' + value.toLocaleString() + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+{% endfor %}
+</script>
+{% endblock %}

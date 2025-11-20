@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Mobile Login - Thanthi TV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #f8f9fa;
+        }
+        
+        .input-field:focus {
+            border-color: #d32f2f;
+            outline: none;
+            background: white;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        
+        .login-btn:active {
+            transform: scale(0.98);
+            background: #b71c1c;
+        }
+        
+        .demo-section {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .demo-btn {
+            width: 100%;
+            padding: 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 0;
+        }
+        
+        .demo-btn:active {
+            transform: scale(0.98);
+            background: #1e7e34;
+        }
+        
+        .info-text {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* Android optimizations */
+        @media screen and (max-device-width: 480px) {
+            .input-field, .login-btn, .demo-btn {
+                font-size: 18px;
+                padding: 16px;
+                min-height: 50px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="logo">📺 THANTHI TV</div>
+            <div class="subtitle">Election Reporter Login</div>
+        </div>
+
+        <form method="post" id="login-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="label">Constituency Name</label>
+                <input type="text" 
+                       class="input-field" 
+                       name="username" 
+                       id="username"
+                       placeholder="Enter your constituency name"
+                       autocomplete="username"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label class="label">Password</label>
+                <input type="password" 
+                       class="input-field" 
+                       name="password" 
+                       id="password"
+                       placeholder="Enter password"
+                       autocomplete="current-password"
+                       required>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                🔐 Login to System
+            </button>
+        </form>
+
+        <div class="demo-section">
+            <h4 style="margin-bottom: 15px; text-align: center; color: #155724;">
+                📱 Quick Demo Access
+            </h4>
+            <div class="info-text">
+                Try the mobile entry system without login:
+            </div>
+            <button class="demo-btn" onclick="window.location.href='/simple-booth-entry/'">
+                📊 Booth Entry Demo
+            </button>
+            <button class="demo-btn" onclick="window.location.href='/simple-round-entry/'">
+                🔄 Round Entry Demo
+            </button>
+            <button class="demo-btn" onclick="window.location.href='/mobile-input-test/'">
+                🧪 Input Test Page
+            </button>
+        </div>
+
+        <div class="info-text">
+            <strong>Default Login:</strong><br>
+            Username: any constituency name (e.g., thiruvarur)<br>
+            Password: 123
+        </div>
+
+        <div id="message-area"></div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showMessage('Please enter both username and password!', 'error');
+                return;
+            }
+            
+            // Simulate login (replace with actual login logic)
+            if (password === '123') {
+                showMessage('Login successful! Redirecting...', 'success');
+                
+                // Store in session simulation
+                localStorage.setItem('mobile_reporter', username);
+                
+                setTimeout(() => {
+                    window.location.href = '/simple-booth-entry/';
+                }, 1500);
+            } else {
+                showMessage('Invalid password. Try "123"', 'error');
+            }
+        });
+        
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('message-area');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'error' ? 'error-msg' : 'success-msg';
+            messageDiv.textContent = text;
+            
+            messageArea.innerHTML = '';
+            messageArea.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 4000);
+        }
+        
+        // Auto-fill demo data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Pre-fill common constituency for testing
+            document.getElementById('username').value = 'thiruvarur';
+            document.getElementById('password').value = '123';
+        });
+    </script>
+</body>
+</html>

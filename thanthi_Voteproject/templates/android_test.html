@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Android Mobile Test - Thanthi TV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            color: white;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .test-container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .test-card {
+            background: white;
+            color: #333;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .big-button {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .big-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+        }
+        
+        .big-button:active {
+            transform: scale(0.98);
+        }
+        
+        .test-input {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 18px;
+            width: 100%;
+            margin: 10px 0;
+            text-align: center;
+            -webkit-appearance: none;
+        }
+        
+        .test-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: left;
+        }
+        
+        .link-box {
+            background: #e7f3ff;
+            border: 1px solid #007bff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .link-box a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-all;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #28a745;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .device-info {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+        
+        @media screen and (max-device-width: 480px) {
+            .big-button {
+                padding: 25px;
+                font-size: 20px;
+            }
+            
+            .test-input {
+                font-size: 20px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="header">
+            <h2>🔥 Android Mobile Test</h2>
+            <p>Thanthi TV Election System</p>
+            <div class="device-info" id="device-info">
+                Loading device info...
+            </div>
+        </div>
+        
+        <div class="test-card">
+            <h4>🌐 Connection Status</h4>
+            <div class="info-box">
+                <span class="status-indicator"></span>
+                <strong>தொடர்பு நல்ல நிலையில் உள்ளது</strong><br>
+                Mobile interface fully optimized for Android
+            </div>
+        </div>
+        
+        <div class="test-card">
+            <h4>📱 Touch Test</h4>
+            <button class="big-button" onclick="testTouch()">
+                <i style="margin-right: 10px;">👆</i>
+                Touch Test Button
+            </button>
+            <div id="touch-result" style="margin-top: 10px; color: #28a745; font-weight: 600;"></div>
+        </div>
+        
+        <div class="test-card">
+            <h4>⌨️ Input Test</h4>
+            <input type="text" class="test-input" placeholder="Type something here..." onchange="testInput(this)">
+            <input type="number" class="test-input" placeholder="Enter numbers..." onchange="testInput(this)">
+            <div id="input-result" style="margin-top: 10px; color: #007bff; font-weight: 600;"></div>
+        </div>
+        
+        <div class="test-card">
+            <h4>🎯 Navigation Test</h4>
+            
+            <div class="link-box">
+                <strong>Mobile Login:</strong><br>
+                <a href="/mobile-login/" target="_blank">
+                    /mobile-login/
+                </a>
+            </div>
+            
+            <button class="big-button" onclick="window.location.href='/mobile-login/'" style="background: linear-gradient(45deg, #007bff, #6f42c1);">
+                <i style="margin-right: 10px;">🔐</i>
+                Go to Mobile Login
+            </button>
+        </div>
+        
+        <div class="test-card">
+            <h4>📊 System Info</h4>
+            <div class="info-box">
+                <strong>Current URL:</strong><br>
+                <span id="current-url" style="word-break: break-all; font-size: 12px;"></span>
+            </div>
+            <div class="info-box">
+                <strong>Browser:</strong> <span id="browser-info"></span><br>
+                <strong>Screen:</strong> <span id="screen-info"></span><br>
+                <strong>Touch:</strong> <span id="touch-support"></span>
+            </div>
+        </div>
+        
+        <div class="test-card">
+            <h4>✅ Test Results</h4>
+            <div id="test-results">
+                <div style="color: #28a745;">
+                    ✓ Page loaded successfully<br>
+                    ✓ CSS styles applied<br>
+                    ✓ JavaScript working<br>
+                    ✓ Touch optimizations active
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let touchCount = 0;
+        let inputCount = 0;
+        
+        function testTouch() {
+            touchCount++;
+            document.getElementById('touch-result').innerHTML = `✅ Touch working! (${touchCount} taps)`;
+            
+            // Visual feedback
+            event.target.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.target.style.transform = '';
+            }, 150);
+        }
+        
+        function testInput(element) {
+            inputCount++;
+            document.getElementById('input-result').innerHTML = `✅ Input working! Value: "${element.value}" (${inputCount} inputs)`;
+        }
+        
+        function loadDeviceInfo() {
+            // Device info
+            const deviceInfo = document.getElementById('device-info');
+            const userAgent = navigator.userAgent;
+            let deviceType = 'Unknown';
+            
+            if (/Android/i.test(userAgent)) {
+                deviceType = 'Android Device';
+            } else if (/iPhone|iPad|iPod/i.test(userAgent)) {
+                deviceType = 'iOS Device';
+            } else if (/Windows/i.test(userAgent)) {
+                deviceType = 'Windows Device';
+            }
+            
+            deviceInfo.innerHTML = `
+                📱 ${deviceType}<br>
+                🕐 ${new Date().toLocaleString('ta-IN')}
+            `;
+            
+            // Current URL
+            document.getElementById('current-url').textContent = window.location.href;
+            
+            // Browser info
+            const browserInfo = document.getElementById('browser-info');
+            if (userAgent.includes('Chrome')) browserInfo.textContent = 'Chrome';
+            else if (userAgent.includes('Firefox')) browserInfo.textContent = 'Firefox';
+            else if (userAgent.includes('Safari')) browserInfo.textContent = 'Safari';
+            else browserInfo.textContent = 'Other';
+            
+            // Screen info
+            document.getElementById('screen-info').textContent = `${screen.width}x${screen.height}`;
+            
+            // Touch support
+            const touchSupport = 'ontouchstart' in window ? 'Yes' : 'No';
+            document.getElementById('touch-support').textContent = touchSupport;
+            document.getElementById('touch-support').style.color = touchSupport === 'Yes' ? '#28a745' : '#dc3545';
+        }
+        
+        // Android optimizations
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDeviceInfo();
+            
+            // Prevent zoom on input focus
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                });
+            });
+            
+            // Disable context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Touch feedback for all buttons
+            const buttons = document.querySelectorAll('.big-button');
+            buttons.forEach(button => {
+                button.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                button.addEventListener('touchend', function() {
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

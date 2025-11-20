@@ -1,0 +1,1134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reporter Dashboard - Thanthi TV{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Test section styling */
+.test-section {
+    background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+    border: 2px dashed #e17055;
+    border-radius: 10px;
+    margin: 20px 0;
+    padding: 20px;
+}
+
+.dropdown-test {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.status-indicator {
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.working { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.loading { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Test Section -->
+    <div class="test-section">
+        <h4 class="text-center mb-3">🧪 Dropdown Functionality Test</h4>
+        <div class="dropdown-test">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="test-district" class="form-label">District</label>
+                    <select class="form-select" id="test-district">
+                        <option value="">Select District</option>
+                        {% for district in districts %}
+                        <option value="{{ district.id }}">{{ district.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="test-constituency" class="form-label">Constituency</label>
+                    <select class="form-select" id="test-constituency">
+                        <option value="">Select Constituency</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-sm" onclick="testChennai()">Test Chennai</button>
+                        <button class="btn btn-secondary btn-sm" onclick="testCoimbatore()">Test Coimbatore</button>
+                    </div>
+                </div>
+            </div>
+            <div id="status" class="status-indicator working">Ready to test - Select a district above</div>
+        </div>
+    </div>
+
+    <!-- Original Dashboard Content -->
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-map-marked-alt fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Constituencies</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_constituencies }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-vote-yea fa-2x text-success"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Completed Entries</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completed_entries }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-clock fa-2x text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Entries</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_entries }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-chart-line fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Rounds</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_rounds }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-primary btn-lg w-100" onclick="openBoothEntry()">
+                                <i class="fas fa-plus-circle"></i><br>
+                                Booth Entry
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <button class="btn btn-success btn-lg w-100" onclick="openRoundEntry()">
+                                <i class="fas fa-clock"></i><br>
+                                Round Entry
+                            </button>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'live_results' %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-chart-bar"></i><br>
+                                View Results
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'live_vote_entry' %}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-edit"></i><br>
+                                Live Entry
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booth Entry Modal -->
+<div class="modal fade" id="boothEntryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Booth-wise Vote Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="boothEntryForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-district" class="form-label">District</label>
+                            <select class="form-select" id="booth-district" required>
+                                <option value="">Select District</option>
+                                {% for district in districts %}
+                                <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-constituency" class="form-label">Constituency</label>
+                            <select class="form-select" id="booth-constituency" required>
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-number" class="form-label">Booth Number</label>
+                            <input type="text" class="form-control" id="booth-number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-votes" class="form-label">Total Votes</label>
+                            <input type="number" class="form-control" id="booth-votes" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Booth-wise Vote Counts (14 Booths)</label>
+                        <div id="booth-candidates">
+                            <!-- 14 Booths will be loaded dynamically after constituency selection -->
+                        </div>
+                        <div class="mt-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Total Votes Summary</h6>
+                                            <div id="booth-totals">
+                                                <div class="row text-center">
+                                                    <div class="col">DMK: <span id="total-dmk">0</span></div>
+                                                    <div class="col">ADMK: <span id="total-admk">0</span></div>
+                                                    <div class="col">BJP: <span id="total-bjp">0</span></div>
+                                                    <div class="col">NTK: <span id="total-ntk">0</span></div>
+                                                    <div class="col">Others: <span id="total-others">0</span></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-success w-100" onclick="aggregateToRound1()" id="aggregate-btn" disabled>
+                                        <i class="fas fa-arrow-right"></i> Send to Round 1
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitBoothEntry()">Submit Entry</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Round Entry Modal -->
+<div class="modal fade" id="roundEntryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Round-wise Vote Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="roundEntryForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="round-district" class="form-label">District</label>
+                            <select class="form-select" id="round-district" required>
+                                <option value="">Select District</option>
+                                {% for district in districts %}
+                                <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="round-constituency" class="form-label">Constituency</label>
+                            <select class="form-select" id="round-constituency" required>
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="round-number" class="form-label">Round Number</label>
+                            <select class="form-select" id="round-number" required>
+                                <option value="">Select Round</option>
+                                <option value="1">Round 1</option>
+                                <option value="2">Round 2</option>
+                                <option value="3">Round 3</option>
+                                <option value="4">Round 4</option>
+                                <option value="5">Round 5</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Round Vote Counts</label>
+                        <div id="round-candidates">
+                            <!-- Round data will be loaded here -->
+                        </div>
+                        <div class="mt-3">
+                            <div class="alert alert-info" id="round-status">
+                                <strong>Round 1:</strong> <span id="round1-status">Waiting for booth aggregation</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Manual Entry Section -->
+                        <div class="mt-4" id="manual-entry-section">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-edit"></i> Manual Round Entry
+                                        <span class="badge bg-info ms-2" id="manual-round-indicator">Available Rounds</span>
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Select Round for Manual Entry</label>
+                                            <select class="form-select" id="manual-round-select" onchange="setupManualEntry()">
+                                                <option value="">Select Round</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Entry Type</label>
+                                            <input type="text" class="form-control" value="Manual Entry" readonly>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="manual-entry-forms">
+                                        <div class="alert alert-secondary">
+                                            <i class="fas fa-info-circle"></i> 
+                                            Select a round above to start manual entry
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <button type="button" class="btn btn-success" onclick="saveManualEntry()" id="save-manual-btn" disabled>
+                                            <i class="fas fa-save"></i> Save Manual Entry
+                                        </button>
+                                        <button type="button" class="btn btn-secondary ms-2" onclick="clearManualEntry()">
+                                            <i class="fas fa-eraser"></i> Clear
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitRoundEntry()">Submit Round Data</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Global variables to prevent multiple event listeners
+let dropdownsInitialized = {
+    'test': false,
+    'booth': false,
+    'round': false
+};
+
+// Global storage for booth data and round data
+let boothData = {};
+let roundData = {};
+let selectedConstituencyId = null;
+let currentBoothSet = 1; // Track which set of booths we're on (1 = 1-14, 2 = 15-28, etc.)
+let currentRound = 1; // Track current round number
+let manualEntryData = {}; // Store manual entries
+let selectedManualRound = null;
+
+// Party configuration
+const parties = [
+    { id: 'dmk', name: 'DMK', color: '#FF0000' },
+    { id: 'admk', name: 'ADMK', color: '#00FF00' },
+    { id: 'bjp', name: 'BJP', color: '#FF8C00' },
+    { id: 'ntk', name: 'NTK', color: '#800080' },
+    { id: 'others', name: 'Others', color: '#808080' }
+];
+
+// Simple status update function
+function updateStatus(message, type = 'working') {
+    const statusDiv = document.getElementById('status');
+    if (statusDiv) {
+        statusDiv.className = `status-indicator ${type}`;
+        statusDiv.textContent = message;
+    }
+}
+
+// Create 14 booths for vote entry with proper numbering
+function create14Booths() {
+    const boothContainer = document.getElementById('booth-candidates');
+    boothContainer.innerHTML = '';
+    
+    // Calculate booth range for current set
+    const startBooth = ((currentBoothSet - 1) * 14) + 1;
+    const endBooth = currentBoothSet * 14;
+    
+    // Initialize booth data for this set if not exists
+    if (!boothData[currentBoothSet]) {
+        boothData[currentBoothSet] = {};
+    }
+    
+    // Add header showing booth range and round
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'alert alert-primary mb-3';
+    headerDiv.innerHTML = `
+        <h5 class="mb-0">
+            <i class="fas fa-vote-yea"></i> 
+            பூத் செட் ${currentBoothSet}: வாக்குச்சாவடி ${startBooth} முதல் ${endBooth} வரை 
+            <span class="badge bg-success ms-2">சுற்று ${currentRound} க்காக</span>
+        </h5>
+    `;
+    boothContainer.appendChild(headerDiv);
+    
+    for (let i = 1; i <= 14; i++) {
+        const actualBoothNum = startBooth + (i - 1);
+        
+        if (!boothData[currentBoothSet][actualBoothNum]) {
+            boothData[currentBoothSet][actualBoothNum] = {};
+        }
+        
+        const boothDiv = document.createElement('div');
+        boothDiv.className = 'card mb-3';
+        boothDiv.innerHTML = `
+            <div class="card-header" style="background: linear-gradient(135deg, #007bff, #0056b3); color: white;">
+                <h6 class="mb-0">
+                    <i class="fas fa-home"></i> வாக்குச்சாவடி ${actualBoothNum} 
+                    <span class="badge bg-light text-dark ms-2">${i}/14</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    ${parties.map(party => `
+                        <div class="col-md-2 mb-2">
+                            <label class="form-label text-center d-block" style="color: ${party.color}; font-weight: bold;">
+                                ${party.name}
+                            </label>
+                            <input type="number" 
+                                   class="form-control text-center booth-vote-input" 
+                                   data-booth="${actualBoothNum}" 
+                                   data-party="${party.id}"
+                                   placeholder="0" 
+                                   min="0" 
+                                   value="0"
+                                   onchange="updateBoothVote(${actualBoothNum}, '${party.id}', this.value)">
+                        </div>
+                    `).join('')}
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label text-center d-block">மொத்தம்</label>
+                        <input type="text" class="form-control text-center bg-light" id="booth-${actualBoothNum}-total" readonly value="0">
+                    </div>
+                </div>
+            </div>
+        `;
+        boothContainer.appendChild(boothDiv);
+        
+        // Initialize booth data
+        parties.forEach(party => {
+            if (!boothData[currentBoothSet][actualBoothNum][party.id]) {
+                boothData[currentBoothSet][actualBoothNum][party.id] = 0;
+            }
+        });
+    }
+    
+    updateTotals();
+}
+
+// Update individual booth vote
+function updateBoothVote(boothNum, partyId, value) {
+    const votes = parseInt(value) || 0;
+    boothData[currentBoothSet][boothNum][partyId] = votes;
+    
+    // Update booth total
+    const boothTotal = parties.reduce((sum, party) => sum + (boothData[currentBoothSet][boothNum][party.id] || 0), 0);
+    document.getElementById(`booth-${boothNum}-total`).value = boothTotal;
+    
+    // Update overall totals
+    updateTotals();
+}
+
+// Update total votes summary
+function updateTotals() {
+    const totals = {};
+    let allBoothsFilled = true;
+    
+    if (!boothData[currentBoothSet]) {
+        return;
+    }
+    
+    // Calculate totals for each party in current booth set
+    parties.forEach(party => {
+        totals[party.id] = 0;
+        const startBooth = ((currentBoothSet - 1) * 14) + 1;
+        const endBooth = currentBoothSet * 14;
+        
+        for (let booth = startBooth; booth <= endBooth; booth++) {
+            if (boothData[currentBoothSet][booth]) {
+                totals[party.id] += boothData[currentBoothSet][booth][party.id] || 0;
+            }
+        }
+        document.getElementById(`total-${party.id}`).textContent = totals[party.id];
+    });
+    
+    // Check if all booths in current set have at least one vote
+    const startBooth = ((currentBoothSet - 1) * 14) + 1;
+    const endBooth = currentBoothSet * 14;
+    
+    for (let booth = startBooth; booth <= endBooth; booth++) {
+        if (boothData[currentBoothSet][booth]) {
+            const boothTotal = parties.reduce((sum, party) => sum + (boothData[currentBoothSet][booth][party.id] || 0), 0);
+            if (boothTotal === 0) {
+                allBoothsFilled = false;
+                break;
+            }
+        } else {
+            allBoothsFilled = false;
+            break;
+        }
+    }
+    
+    // Enable/disable aggregate button
+    const aggregateBtn = document.getElementById('aggregate-btn');
+    if (aggregateBtn) {
+        aggregateBtn.disabled = !allBoothsFilled;
+        if (allBoothsFilled) {
+            aggregateBtn.innerHTML = `<i class="fas fa-arrow-right"></i> சுற்று ${currentRound} க்கு அனுப்பு (தயார்!)`;
+            aggregateBtn.className = 'btn btn-success w-100';
+        } else {
+            aggregateBtn.innerHTML = `<i class="fas fa-arrow-right"></i> சுற்று ${currentRound} க்கு அனுப்பு`;
+            aggregateBtn.className = 'btn btn-secondary w-100';
+        }
+    }
+}
+
+// Aggregate booth data to current round and prepare next set
+function aggregateToRound1() {
+    if (!selectedConstituencyId) {
+        alert('தயவுசெய்து முதலில் தொகுதியை தேர்ந்தெடுக்கவும்');
+        return;
+    }
+    
+    // Calculate totals for current booth set
+    const totals = {};
+    const startBooth = ((currentBoothSet - 1) * 14) + 1;
+    const endBooth = currentBoothSet * 14;
+    
+    parties.forEach(party => {
+        totals[party.id] = 0;
+        for (let booth = startBooth; booth <= endBooth; booth++) {
+            if (boothData[currentBoothSet][booth]) {
+                totals[party.id] += boothData[currentBoothSet][booth][party.id] || 0;
+            }
+        }
+    });
+    
+    // Store in round data
+    if (!roundData[selectedConstituencyId]) {
+        roundData[selectedConstituencyId] = {};
+    }
+    roundData[selectedConstituencyId][`round${currentRound}`] = {
+        ...totals,
+        boothRange: `${startBooth}-${endBooth}`,
+        boothSet: currentBoothSet
+    };
+    
+    // Update Round status
+    const statusElement = document.getElementById('round1-status');
+    if (statusElement) {
+        const totalVotes = parties.reduce((sum, party) => sum + totals[party.id], 0);
+        statusElement.innerHTML = `
+            <div class="mb-2">
+                <span class="badge bg-success">சுற்று ${currentRound} முடிந்தது</span> 
+                <span class="badge bg-info">பூத் ${startBooth}-${endBooth}</span>
+                <span class="badge bg-warning text-dark">மொத்தம்: ${totalVotes} வாக்குகள்</span>
+            </div>
+            <div class="small">
+                DMK: ${totals.dmk}, ADMK: ${totals.admk}, BJP: ${totals.bjp}, NTK: ${totals.ntk}, Others: ${totals.others}
+            </div>
+        `;
+    }
+    
+    // Show success message
+    const successMsg = `✅ சுற்று ${currentRound} முடிந்தது!\n\nபூத் ${startBooth}-${endBooth}\nமொத்த வாக்குகள்: ${parties.reduce((sum, party) => sum + totals[party.id], 0)}\n\nDMK: ${totals.dmk}\nADMK: ${totals.admk}\nBJP: ${totals.bjp}\nNTK: ${totals.ntk}\nOthers: ${totals.others}`;
+    
+    alert(successMsg);
+    
+    // Prepare for next booth set
+    currentBoothSet++;
+    currentRound++;
+    
+    // Show next set confirmation
+    const nextStartBooth = ((currentBoothSet - 1) * 14) + 1;
+    const nextEndBooth = currentBoothSet * 14;
+    
+    const continueNext = confirm(`அடுத்த பூத் செட் தொடங்க வேண்டுமா?\n\nபூத் ${nextStartBooth}-${nextEndBooth} (சுற்று ${currentRound})`);
+    
+    if (continueNext) {
+        // Create next set of booths
+        create14Booths();
+        
+        // Update button text for next round
+        updateTotals();
+        
+        // Scroll to top of booth section
+        document.getElementById('booth-candidates').scrollIntoView({ behavior: 'smooth' });
+    } else {
+        // Close modal if user doesn't want to continue
+        const boothModal = bootstrap.Modal.getInstance(document.getElementById('boothEntryModal'));
+        if (boothModal) {
+            boothModal.hide();
+        }
+        
+        // Reset for fresh start
+        currentBoothSet = 1;
+        currentRound = 1;
+    }
+}
+
+// Load round data display
+function loadRoundData() {
+    const roundContainer = document.getElementById('round-candidates');
+    const constituency = document.getElementById('round-constituency').value;
+    
+    if (!constituency) {
+        roundContainer.innerHTML = '<div class="alert alert-info">தயவுசெய்து தொகுதியை தேர்ந்தெடுத்து சுற்று தரவைப் பார்க்கவும்</div>';
+        return;
+    }
+    
+    roundContainer.innerHTML = '';
+    
+    // Show available rounds for this constituency
+    const constituencyRounds = roundData[constituency] || {};
+    
+    if (Object.keys(constituencyRounds).length === 0) {
+        roundContainer.innerHTML = '<div class="alert alert-warning">சுற்று தரவு இல்லை. முதலில் பூத் என்ட்ரி முடிக்கவும்.</div>';
+        return;
+    }
+    
+    // Sort rounds for proper display
+    const sortedRounds = Object.keys(constituencyRounds).sort((a, b) => {
+        const roundA = parseInt(a.replace('round', ''));
+        const roundB = parseInt(b.replace('round', ''));
+        return roundA - roundB;
+    });
+    
+    sortedRounds.forEach(round => {
+        const roundVotes = constituencyRounds[round];
+        const roundNumber = parseInt(round.replace('round', ''));
+        const roundDiv = document.createElement('div');
+        roundDiv.className = 'card mb-3';
+        
+        const totalVotes = parties.reduce((sum, party) => sum + (roundVotes[party.id] || 0), 0);
+        
+        roundDiv.innerHTML = `
+            <div class="card-header" style="background: linear-gradient(135deg, #28a745, #20c997); color: white;">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-line"></i> 
+                    சுற்று ${roundNumber} 
+                    ${roundVotes.boothRange ? `<span class="badge bg-light text-dark ms-2">பூத் ${roundVotes.boothRange}</span>` : ''}
+                    <span class="badge bg-warning text-dark ms-2">மொத்தம்: ${totalVotes} வாக்குகள்</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    ${parties.map(party => `
+                        <div class="col">
+                            <div style="color: ${party.color}; font-weight: bold; font-size: 16px;">${party.name}</div>
+                            <div class="h4 mb-1">${roundVotes[party.id] || 0}</div>
+                            <div class="small text-muted">${totalVotes > 0 ? ((roundVotes[party.id] || 0) / totalVotes * 100).toFixed(1) : 0}%</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <hr>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> பதிவு செய்யப்பட்ட நேரம்: ${new Date().toLocaleString('ta-IN')}
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">
+                            <i class="fas fa-home"></i> பூத் எண்ணிக்கை: 14
+                        </small>
+                    </div>
+                </div>
+            </div>
+        `;
+        roundContainer.appendChild(roundDiv);
+    });
+    
+    // Add summary if multiple rounds
+    if (sortedRounds.length > 1) {
+        const summaryDiv = document.createElement('div');
+        summaryDiv.className = 'card border-primary';
+        
+        // Calculate grand totals
+        const grandTotals = {};
+        parties.forEach(party => {
+            grandTotals[party.id] = 0;
+            sortedRounds.forEach(round => {
+                grandTotals[party.id] += constituencyRounds[round][party.id] || 0;
+            });
+        });
+        
+        const grandTotal = parties.reduce((sum, party) => sum + grandTotals[party.id], 0);
+        
+        summaryDiv.innerHTML = `
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-calculator"></i> 
+                    மொத்த கூட்டுத்தொகை (${sortedRounds.length} சுற்றுகள்)
+                    <span class="badge bg-warning text-dark ms-2">மொத்தம்: ${grandTotal} வாக்குகள்</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    ${parties.map(party => `
+                        <div class="col">
+                            <div style="color: ${party.color}; font-weight: bold; font-size: 18px;">${party.name}</div>
+                            <div class="h3 mb-1">${grandTotals[party.id]}</div>
+                            <div class="small text-muted">${grandTotal > 0 ? (grandTotals[party.id] / grandTotal * 100).toFixed(1) : 0}%</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        roundContainer.appendChild(summaryDiv);
+    }
+    
+    // Update manual round options after loading data
+    updateManualRoundOptions();
+}
+
+// Main dropdown setup function
+function setupDropdown(districtId, constituencyId, prefix) {
+    if (dropdownsInitialized[prefix]) {
+        return; // Already initialized
+    }
+    
+    const districtSelect = document.getElementById(districtId);
+    const constituencySelect = document.getElementById(constituencyId);
+    
+    if (!districtSelect || !constituencySelect) {
+        console.error('Dropdown elements not found:', districtId, constituencyId);
+        return;
+    }
+    
+    // Mark as initialized
+    dropdownsInitialized[prefix] = true;
+    
+    districtSelect.addEventListener('change', function() {
+        const selectedDistrictId = this.value;
+        
+        // Update status if this is the test dropdown
+        if (prefix === 'test') {
+            updateStatus('Loading constituencies...', 'loading');
+        }
+        
+        // Reset constituency dropdown
+        constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+        
+        if (selectedDistrictId) {
+            // Show loading
+            if (prefix !== 'test') {
+                constituencySelect.innerHTML = '<option value="">Loading...</option>';
+            }
+            
+            // Make API call
+            fetch('/get-constituencies/?district_id=' + selectedDistrictId)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load constituencies');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Clear loading message
+                    constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+                    
+                    if (Array.isArray(data) && data.length > 0) {
+                        data.forEach(constituency => {
+                            const option = document.createElement('option');
+                            option.value = constituency.id;
+                            option.textContent = constituency.name;
+                            constituencySelect.appendChild(option);
+                        });
+                        
+                        // Update status for test dropdown
+                        if (prefix === 'test') {
+                            updateStatus(`✅ Successfully loaded ${data.length} constituencies!`, 'working');
+                        }
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No constituencies found';
+                        constituencySelect.appendChild(option);
+                        
+                        if (prefix === 'test') {
+                            updateStatus('❌ No constituencies found for this district', 'error');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading constituencies:', error);
+                    constituencySelect.innerHTML = '<option value="">Error loading constituencies</option>';
+                    
+                    if (prefix === 'test') {
+                        updateStatus('❌ Error loading constituencies: ' + error.message, 'error');
+                    }
+                });
+        } else {
+            if (prefix === 'test') {
+                updateStatus('Ready to test - Select a district above', 'working');
+            }
+        }
+    });
+    
+    // Add constituency change listener for booth entry
+    if (prefix === 'booth') {
+        constituencySelect.addEventListener('change', function() {
+            selectedConstituencyId = this.value;
+            if (selectedConstituencyId) {
+                // Reset booth counters when new constituency is selected
+                currentBoothSet = 1;
+                currentRound = 1;
+                create14Booths();
+            } else {
+                document.getElementById('booth-candidates').innerHTML = '';
+            }
+        });
+    }
+    
+    // Add constituency change listener for round entry
+    if (prefix === 'round') {
+        constituencySelect.addEventListener('change', function() {
+            selectedConstituencyId = this.value;
+            loadRoundData();
+            updateManualRoundOptions();
+        });
+    }
+}
+
+// Test functions
+function testChennai() {
+    const districtSelect = document.getElementById('test-district');
+    districtSelect.value = '151'; // Chennai ID
+    districtSelect.dispatchEvent(new Event('change'));
+}
+
+function testCoimbatore() {
+    const districtSelect = document.getElementById('test-district');
+    districtSelect.value = '152'; // Coimbatore ID
+    districtSelect.dispatchEvent(new Event('change'));
+}
+
+// Modal functions
+function openBoothEntry() {
+    const modal = new bootstrap.Modal(document.getElementById('boothEntryModal'));
+    modal.show();
+    
+    // Initialize dropdown when modal opens
+    setTimeout(() => {
+        setupDropdown('booth-district', 'booth-constituency', 'booth');
+    }, 100);
+}
+
+function openRoundEntry() {
+    const modal = new bootstrap.Modal(document.getElementById('roundEntryModal'));
+    modal.show();
+    
+    // Initialize dropdown when modal opens
+    setTimeout(() => {
+        setupDropdown('round-district', 'round-constituency', 'round');
+        loadRoundData();
+    }, 100);
+}
+
+// Form submission functions
+function submitBoothEntry() {
+    if (!selectedConstituencyId) {
+        alert('தயவுசெய்து தொகுதியை தேர்ந்தெடுக்கவும்');
+        return;
+    }
+    
+    // Check if all booths in current set are filled
+    const startBooth = ((currentBoothSet - 1) * 14) + 1;
+    const endBooth = currentBoothSet * 14;
+    let allBoothsFilled = true;
+    
+    for (let booth = startBooth; booth <= endBooth; booth++) {
+        if (boothData[currentBoothSet][booth]) {
+            const boothTotal = parties.reduce((sum, party) => sum + (boothData[currentBoothSet][booth][party.id] || 0), 0);
+            if (boothTotal === 0) {
+                allBoothsFilled = false;
+                break;
+            }
+        } else {
+            allBoothsFilled = false;
+            break;
+        }
+    }
+    
+    if (!allBoothsFilled) {
+        alert(`தயவுசெய்து எல்லா 14 பூத்களையும் நிரப்பி சப்மிட் செய்யவும் (பூத் ${startBooth}-${endBooth})`);
+        return;
+    }
+    
+    // Auto-aggregate to current round
+    aggregateToRound1();
+}
+
+function submitRoundEntry() {
+    alert('Round entry functionality will be implemented here');
+}
+
+// Check which rounds are available for manual entry
+function getAvailableRoundsForManual(constituencyId) {
+    const constituencyRounds = roundData[constituencyId] || {};
+    const availableRounds = [];
+    
+    // Check up to 10 rounds
+    for (let i = 1; i <= 10; i++) {
+        const roundKey = `round${i}`;
+        const roundExists = constituencyRounds[roundKey];
+        
+        if (!roundExists) {
+            // This round is available for manual entry
+            availableRounds.push(i);
+        } else if (roundExists && !roundExists.boothSet) {
+            // This round exists but is manual entry (no boothSet), can be edited
+            availableRounds.push(i);
+        }
+        // If roundExists.boothSet exists, it means it came from booth entry - not available for manual
+    }
+    
+    return availableRounds;
+}
+
+// Setup manual entry dropdown and forms
+function setupManualEntry() {
+    const roundSelect = document.getElementById('manual-round-select');
+    selectedManualRound = parseInt(roundSelect.value);
+    
+    if (!selectedManualRound) {
+        document.getElementById('manual-entry-forms').innerHTML = '<div class="alert alert-secondary"><i class="fas fa-info-circle"></i> Select a round above to start manual entry</div>';
+        document.getElementById('save-manual-btn').disabled = true;
+        return;
+    }
+    
+    // Check if this round is from booth entry (read-only)
+    const constituencyId = document.getElementById('round-constituency').value;
+    if (!constituencyId) return;
+    
+    const existingRound = roundData[constituencyId] && roundData[constituencyId][`round${selectedManualRound}`];
+    const isFromBoothEntry = existingRound && existingRound.boothSet;
+    
+    if (isFromBoothEntry) {
+        document.getElementById('manual-entry-forms').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-lock"></i> 
+                <strong>Read Only:</strong> Round ${selectedManualRound} data comes from booth entry (Booths ${existingRound.boothRange}). 
+                Manual editing is not allowed.
+            </div>
+        `;
+        document.getElementById('save-manual-btn').disabled = true;
+        return;
+    }
+    
+    // Create manual entry form
+    const formsContainer = document.getElementById('manual-entry-forms');
+    formsContainer.innerHTML = `
+        <div class="card border-success">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="fas fa-edit"></i> Round ${selectedManualRound} Manual Entry
+                    <span class="badge bg-success">Editable</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    ${parties.map(party => `
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label" style="color: ${party.color}; font-weight: bold;">
+                                ${party.name}
+                            </label>
+                            <input type="number" 
+                                   class="form-control text-center manual-entry-input" 
+                                   data-party="${party.id}"
+                                   placeholder="0" 
+                                   min="0" 
+                                   value="${existingRound ? (existingRound[party.id] || 0) : 0}"
+                                   onchange="updateManualTotal()">
+                        </div>
+                    `).join('')}
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">Total</label>
+                        <input type="text" class="form-control text-center bg-light" id="manual-total" readonly value="0">
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i> 
+                                This is manual entry. Data will be marked as "Manual" type.
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <small class="text-muted">
+                                Round ${selectedManualRound} | Total: <span id="manual-display-total">0</span> votes
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('save-manual-btn').disabled = false;
+    updateManualTotal();
+}
+
+// Update manual entry totals
+function updateManualTotal() {
+    const inputs = document.querySelectorAll('.manual-entry-input');
+    let total = 0;
+    
+    inputs.forEach(input => {
+        total += parseInt(input.value) || 0;
+    });
+    
+    document.getElementById('manual-total').value = total;
+    if (document.getElementById('manual-display-total')) {
+        document.getElementById('manual-display-total').textContent = total;
+    }
+}
+
+// Save manual entry
+function saveManualEntry() {
+    if (!selectedManualRound || !selectedConstituencyId) {
+        alert('தயவுசெய்து round மற்றும் constituency தேர்ந்தெடுக்கவும்');
+        return;
+    }
+    
+    const inputs = document.querySelectorAll('.manual-entry-input');
+    const manualData = { isManual: true, entryTime: new Date().toLocaleString('ta-IN') };
+    let totalVotes = 0;
+    
+    inputs.forEach(input => {
+        const partyId = input.dataset.party;
+        const votes = parseInt(input.value) || 0;
+        manualData[partyId] = votes;
+        totalVotes += votes;
+    });
+    
+    if (totalVotes === 0) {
+        alert('தயவுசெய்து குறைந்தது ஒரு party-க்கு votes enter செய்யவும்');
+        return;
+    }
+    
+    // Store in round data
+    if (!roundData[selectedConstituencyId]) {
+        roundData[selectedConstituencyId] = {};
+    }
+    
+    roundData[selectedConstituencyId][`round${selectedManualRound}`] = manualData;
+    
+    // Store in manual entry data for tracking
+    if (!manualEntryData[selectedConstituencyId]) {
+        manualEntryData[selectedConstituencyId] = {};
+    }
+    manualEntryData[selectedConstituencyId][`round${selectedManualRound}`] = manualData;
+    
+    alert(`✅ Round ${selectedManualRound} manual entry saved!\n\nTotal Votes: ${totalVotes}\n\nDMK: ${manualData.dmk}\nADMK: ${manualData.admk}\nBJP: ${manualData.bjp}\nNTK: ${manualData.ntk}\nOthers: ${manualData.others}`);
+    
+    // Refresh round data display and available rounds
+    loadRoundData();
+    updateManualRoundOptions();
+}
+
+// Clear manual entry form
+function clearManualEntry() {
+    const inputs = document.querySelectorAll('.manual-entry-input');
+    inputs.forEach(input => {
+        input.value = 0;
+    });
+    updateManualTotal();
+}
+
+// Update available manual round options
+function updateManualRoundOptions() {
+    const constituencyId = document.getElementById('round-constituency').value;
+    const roundSelect = document.getElementById('manual-round-select');
+    
+    if (!constituencyId) {
+        roundSelect.innerHTML = '<option value="">Select constituency first</option>';
+        return;
+    }
+    
+    const availableRounds = getAvailableRoundsForManual(constituencyId);
+    roundSelect.innerHTML = '<option value="">Select Round</option>';
+    
+    availableRounds.forEach(roundNum => {
+        const option = document.createElement('option');
+        option.value = roundNum;
+        option.textContent = `Round ${roundNum}`;
+        roundSelect.appendChild(option);
+    });
+    
+    // Update indicator
+    const indicator = document.getElementById('manual-round-indicator');
+    if (availableRounds.length > 0) {
+        indicator.textContent = `${availableRounds.length} rounds available`;
+        indicator.className = 'badge bg-success ms-2';
+    } else {
+        indicator.textContent = 'No rounds available';
+        indicator.className = 'badge bg-secondary ms-2';
+    }
+}
+
+// Initialize everything when DOM loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Setup test dropdown immediately
+    setupDropdown('test-district', 'test-constituency', 'test');
+    
+    updateStatus('Ready to test - Select a district above', 'working');
+});
+</script>
+{% endblock %}

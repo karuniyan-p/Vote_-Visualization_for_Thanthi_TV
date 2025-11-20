@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Simple Mobile Entry - Thanthi TV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: #d32f2f;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .vote-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            background: #fff;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+        
+        .vote-input:focus {
+            border-color: #007bff;
+            outline: none;
+            background: #f8f9ff;
+        }
+        
+        .vote-input::-webkit-outer-spin-button,
+        .vote-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        
+        .btn-primary { background: #007bff; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .total-display {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .party-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid;
+        }
+        
+        .dmk { border-left-color: #e91e63; }
+        .admk { border-left-color: #4caf50; }
+        .bjp { border-left-color: #ff5722; }
+        .ntk { border-left-color: #9c27b0; }
+        .others { border-left-color: #607d8b; }
+        
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .booth-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .booth-btn {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .booth-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .booth-btn.completed {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        /* Ensure inputs work on all devices */
+        input[type="number"] {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+            -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+        }
+        
+        /* Android specific fixes */
+        @media screen and (max-device-width: 480px) {
+            .vote-input {
+                font-size: 20px;
+                padding: 18px;
+                min-height: 56px;
+            }
+            
+            .btn {
+                font-size: 20px;
+                padding: 18px;
+                min-height: 56px;
+            }
+            
+            .label {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📺 THANTHI TV</h2>
+        <p>Simple Mobile Vote Entry</p>
+        <small>Constituency: {{ constituency.name|default:"Test" }}</small>
+    </div>
+
+    <div class="container">
+        <h3>📊 Booth Vote Entry</h3>
+        <p>Select a booth and enter votes:</p>
+        
+        <div class="booth-selector">
+            <div class="booth-btn active" onclick="selectBooth(1)">1</div>
+            <div class="booth-btn" onclick="selectBooth(2)">2</div>
+            <div class="booth-btn" onclick="selectBooth(3)">3</div>
+            <div class="booth-btn" onclick="selectBooth(4)">4</div>
+            <div class="booth-btn" onclick="selectBooth(5)">5</div>
+            <div class="booth-btn" onclick="selectBooth(6)">6</div>
+            <div class="booth-btn" onclick="selectBooth(7)">7</div>
+            <div class="booth-btn" onclick="selectBooth(8)">8</div>
+        </div>
+        
+        <div id="current-booth" style="text-align: center; font-weight: bold; margin: 20px 0; font-size: 18px;">
+            Current Booth: <span id="booth-number">1</span>
+        </div>
+        
+        <div class="party-section dmk">
+            <div class="input-group">
+                <label class="label">🔴 DMK Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="dmk-votes" 
+                       min="0" 
+                       max="9999" 
+                       placeholder="Enter DMK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section admk">
+            <div class="input-group">
+                <label class="label">🟢 ADMK Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="admk-votes" 
+                       min="0" 
+                       max="9999" 
+                       placeholder="Enter ADMK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section bjp">
+            <div class="input-group">
+                <label class="label">🟠 BJP Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="bjp-votes" 
+                       min="0" 
+                       max="9999" 
+                       placeholder="Enter BJP votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section ntk">
+            <div class="input-group">
+                <label class="label">🟣 NTK Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="ntk-votes" 
+                       min="0" 
+                       max="9999" 
+                       placeholder="Enter NTK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section others">
+            <div class="input-group">
+                <label class="label">⚫ Others Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="others-votes" 
+                       min="0" 
+                       max="9999" 
+                       placeholder="Enter Others votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="total-display" id="total-display">
+            Total Votes: 0
+        </div>
+        
+        <button class="btn btn-success" onclick="saveBooth()">
+            💾 Save Booth Data
+        </button>
+        
+        <button class="btn btn-warning" onclick="clearInputs()">
+            🗑️ Clear All
+        </button>
+        
+        <button class="btn btn-primary" onclick="fillSample()">
+            🎲 Fill Sample Data
+        </button>
+    </div>
+
+    <div class="container">
+        <h3>🔄 Quick Actions</h3>
+        <button class="btn btn-primary" onclick="window.location.href='/mobile/round-entry/'">
+            📊 Switch to Round Entry
+        </button>
+        <button class="btn btn-danger" onclick="window.location.href='/mobile/login/'">
+            🚪 Logout
+        </button>
+    </div>
+
+    <div id="message-area"></div>
+
+    <script>
+        let currentBooth = 1;
+        let boothData = {};
+        
+        // Get CSRF token
+        function getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        }
+        
+        // Select booth
+        function selectBooth(boothNum) {
+            currentBooth = boothNum;
+            document.getElementById('booth-number').textContent = boothNum;
+            
+            // Update booth button styles
+            document.querySelectorAll('.booth-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load saved data if exists
+            if (boothData[boothNum]) {
+                const data = boothData[boothNum];
+                document.getElementById('dmk-votes').value = data.dmk || '';
+                document.getElementById('admk-votes').value = data.admk || '';
+                document.getElementById('bjp-votes').value = data.bjp || '';
+                document.getElementById('ntk-votes').value = data.ntk || '';
+                document.getElementById('others-votes').value = data.others || '';
+                calculateTotal();
+            } else {
+                clearInputs();
+            }
+        }
+        
+        // Calculate total
+        function calculateTotal() {
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            document.getElementById('total-display').textContent = `Total Votes: ${total}`;
+            
+            // Change color based on total
+            const display = document.getElementById('total-display');
+            if (total > 0) {
+                display.style.background = '#d4edda';
+                display.style.color = '#155724';
+            } else {
+                display.style.background = '#e3f2fd';
+                display.style.color = '#333';
+            }
+        }
+        
+        // Save booth data
+        function saveBooth() {
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            
+            if (total === 0) {
+                showMessage('Please enter at least some votes before saving!', 'error');
+                return;
+            }
+            
+            // Save locally
+            boothData[currentBooth] = { dmk, admk, bjp, ntk, others, total };
+            
+            // Mark booth as completed
+            document.querySelectorAll('.booth-btn').forEach((btn, index) => {
+                if (parseInt(btn.textContent) === currentBooth) {
+                    btn.classList.add('completed');
+                }
+            });
+            
+            // Try to save to server
+            const saveData = {
+                booth_number: currentBooth,
+                dmk: dmk,
+                admk: admk,
+                bjp: bjp,
+                ntk: ntk,
+                others: others,
+                total: total
+            };
+            
+            fetch('/api/mobile/save-booth-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(`✅ Booth ${currentBooth} saved successfully! Total: ${total} votes`, 'success');
+                } else {
+                    showMessage(`⚠️ Booth ${currentBooth} saved locally (server: ${data.error})`, 'success');
+                }
+            })
+            .catch(error => {
+                showMessage(`✅ Booth ${currentBooth} saved locally! Total: ${total} votes`, 'success');
+                console.log('Server error:', error);
+            });
+            
+            // Auto-advance to next booth
+            if (currentBooth < 8) {
+                setTimeout(() => {
+                    selectBooth(currentBooth + 1);
+                    document.querySelectorAll('.booth-btn')[currentBooth].click();
+                }, 1500);
+            }
+        }
+        
+        // Clear inputs
+        function clearInputs() {
+            document.getElementById('dmk-votes').value = '';
+            document.getElementById('admk-votes').value = '';
+            document.getElementById('bjp-votes').value = '';
+            document.getElementById('ntk-votes').value = '';
+            document.getElementById('others-votes').value = '';
+            calculateTotal();
+        }
+        
+        // Fill sample data
+        function fillSample() {
+            document.getElementById('dmk-votes').value = '150';
+            document.getElementById('admk-votes').value = '120';
+            document.getElementById('bjp-votes').value = '80';
+            document.getElementById('ntk-votes').value = '50';
+            document.getElementById('others-votes').value = '30';
+            calculateTotal();
+        }
+        
+        // Show message
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('message-area');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'error' ? 'error-msg' : 'success-msg';
+            messageDiv.textContent = text;
+            
+            messageArea.innerHTML = '';
+            messageArea.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 4000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotal();
+            
+            // Add touch event listeners for better mobile interaction
+            document.querySelectorAll('.vote-input').forEach(input => {
+                input.addEventListener('touchstart', function() {
+                    setTimeout(() => {
+                        this.focus();
+                        this.select();
+                    }, 100);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

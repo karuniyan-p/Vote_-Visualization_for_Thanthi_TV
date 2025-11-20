@@ -1,0 +1,14 @@
+{
+    "files.associations": {
+        "*.html": "django-html"
+    },
+    "emmet.includeLanguages": {
+        "django-html": "html"
+    },
+    "css.validate": false,
+    "javascript.validate.enable": false,
+    "html.validate.scripts": false,
+    "html.validate.styles": false,
+    "django.snippets.exclude": [],
+    "django.completions": true
+}

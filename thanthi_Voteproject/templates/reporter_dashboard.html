@@ -1,0 +1,825 @@
+{% extends 'base.html' %}
+
+{% block title %}Thanthi TV Reporter Dashboard - Vote Filing{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-microphone"></i> Reporter Dashboard
+        </h1>
+        <p class="lead mb-4">
+            <span class="tamil-text">நிருபர் தரவு பதிவு மையம்</span><br>
+            Professional Vote Filing Interface for Field Reporters
+        </p>
+        <div class="live-badge d-inline-block">
+            <i class="fas fa-broadcast-tower"></i> LIVE REPORTING
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Reporter Info Section -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="card border-0" style="background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%); color: white;">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h3><i class="fas fa-id-badge"></i> Reporter Information</h3>
+                            <p class="mb-1"><strong>Reporter ID:</strong> TTV-REP-001</p>
+                            <p class="mb-1"><strong>Name:</strong> Field Reporter</p>
+                            <p class="mb-1"><strong>Location:</strong> Tamil Nadu</p>
+                            <p class="mb-0"><strong>Status:</strong> <span class="live-badge">Active</span></p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="d-flex justify-content-end gap-3">
+                                <div class="text-center">
+                                    <h4>{{ total_constituencies }}</h4>
+                                    <small>Constituencies</small>
+                                </div>
+                                <div class="text-center">
+                                    <h4 id="total-votes">0</h4>
+                                    <small>Votes Filed</small>
+                                </div>
+                                <div class="text-center">
+                                    <h4 id="last-update">--:--</h4>
+                                    <small>Last Update</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100" style="background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%); color: white;">
+                <div class="card-body">
+                    <i class="fas fa-booth-voting fa-2x mb-3"></i>
+                    <h4>{{ total_booths|default:0 }}</h4>
+                    <p class="mb-0">Booths Covered</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white;">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x mb-3"></i>
+                    <h4>{{ total_rounds|default:0 }}</h4>
+                    <p class="mb-0">Rounds Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); color: white;">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x mb-3"></i>
+                    <h4>{{ pending_entries|default:0 }}</h4>
+                    <p class="mb-0">Pending Entries</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center h-100" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%); color: white;">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x mb-3"></i>
+                    <h4>{{ completed_entries|default:0 }}</h4>
+                    <p class="mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%); color: white;">
+                    <h5><i class="fas fa-map-marked-alt"></i> Constituency Coverage Map</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center p-5" style="background: #f8f9fa; border-radius: 10px;">
+                        <i class="fas fa-map fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Live Coverage Map</h5>
+                        <p class="text-muted">Real-time constituency coverage visualization</p>
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <div class="badge bg-success p-2">
+                                    <i class="fas fa-check"></i> Completed: 45
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="badge bg-warning p-2">
+                                    <i class="fas fa-clock"></i> In Progress: 12
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="badge bg-danger p-2">
+                                    <i class="fas fa-exclamation"></i> Pending: 166
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%); color: white;">
+                    <h5><i class="fas fa-clock"></i> Recent Activities</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <div class="timeline">
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="ms-3">
+                                    <small class="text-muted">2 mins ago</small>
+                                    <p class="mb-0">Booth 101 - Chennai Central completed</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="ms-3">
+                                    <small class="text-muted">5 mins ago</small>
+                                    <p class="mb-0">Round 3 - Madurai East in progress</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="timeline-marker bg-info"></div>
+                                <div class="ms-3">
+                                    <small class="text-muted">8 mins ago</small>
+                                    <p class="mb-0">Started booth coverage - Coimbatore North</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="ms-3">
+                                    <small class="text-muted">12 mins ago</small>
+                                    <p class="mb-0">Booth 205 - Salem West completed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Section for Debugging -->
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">🔧 Dropdown Test Section (Remove in Production)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="main-district" class="form-label">Test District</label>
+                            <select class="form-select" id="main-district">
+                                <option value="">Select District</option>
+                                {% for district in districts %}
+                                <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="main-constituency" class="form-label">Test Constituency</label>
+                            <select class="form-select" id="main-constituency">
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mt-4">
+                                <small class="text-muted">This section is for testing dropdown functionality</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Buttons -->
+<div class="floating-buttons">
+    <!-- Booth-wise Vote Entry -->
+    <div class="fab-container" id="booth-fab">
+        <button class="fab fab-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Booth-wise Vote Entry">
+            <i class="fas fa-booth-voting"></i>
+        </button>
+        <div class="fab-label">Booth Entry</div>
+    </div>
+    
+    <!-- Round-wise Vote Entry -->
+    <div class="fab-container" id="round-fab">
+        <button class="fab fab-secondary" data-bs-toggle="tooltip" data-bs-placement="left" title="Round-wise Vote Entry">
+            <i class="fas fa-clock"></i>
+        </button>
+        <div class="fab-label">Round Entry</div>
+    </div>
+    
+    <!-- Quick Actions Menu -->
+    <div class="fab-container fab-menu" id="menu-fab">
+        <button class="fab fab-menu-btn" onclick="toggleFabMenu()">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="fab-options">
+            <button class="fab-option" onclick="openBoothEntry()" data-bs-toggle="tooltip" title="Booth-wise Entry">
+                <i class="fas fa-booth-voting"></i>
+            </button>
+            <button class="fab-option" onclick="openRoundEntry()" data-bs-toggle="tooltip" title="Round-wise Entry">
+                <i class="fas fa-clock"></i>
+            </button>
+            <button class="fab-option" onclick="viewReports()" data-bs-toggle="tooltip" title="View Reports">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Booth Entry Modal -->
+<div class="modal fade" id="boothEntryModal" tabindex="-1" aria-labelledby="boothEntryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%); color: white;">
+                <h5 class="modal-title" id="boothEntryModalLabel">
+                    <i class="fas fa-booth-voting"></i> Booth-wise Vote Entry
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="boothEntryForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-district" class="form-label">District</label>
+                            <select class="form-select" id="booth-district" required>
+                                <option value="">Select District</option>
+                                {% for district in districts %}
+                                <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-constituency" class="form-label">Constituency</label>
+                            <select class="form-select" id="booth-constituency" required>
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-number" class="form-label">Booth Number</label>
+                            <input type="text" class="form-control" id="booth-number" placeholder="e.g., 101" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="booth-name" class="form-label">Booth Name</label>
+                            <input type="text" class="form-control" id="booth-name" placeholder="e.g., Government School" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Candidate Votes</label>
+                        <div id="booth-candidates">
+                            <!-- Candidates will be loaded dynamically -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitBoothEntry()">
+                    <i class="fas fa-save"></i> Submit Booth Data
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Round Entry Modal -->
+<div class="modal fade" id="roundEntryModal" tabindex="-1" aria-labelledby="roundEntryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%); color: white;">
+                <h5 class="modal-title" id="roundEntryModalLabel">
+                    <i class="fas fa-clock"></i> Round-wise Vote Entry
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="roundEntryForm">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="round-district" class="form-label">District</label>
+                            <select class="form-select" id="round-district" required>
+                                <option value="">Select District</option>
+                                {% for district in districts %}
+                                <option value="{{ district.id }}">{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="round-constituency" class="form-label">Constituency</label>
+                            <select class="form-select" id="round-constituency" required>
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="round-number" class="form-label">Round Number</label>
+                            <select class="form-select" id="round-number" required>
+                                <option value="">Select Round</option>
+                                <option value="1">Round 1</option>
+                                <option value="2">Round 2</option>
+                                <option value="3">Round 3</option>
+                                <option value="4">Round 4</option>
+                                <option value="5">Round 5</option>
+                                <option value="final">Final Count</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="round-time" class="form-label">Counting Time</label>
+                            <input type="time" class="form-control" id="round-time" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="round-status" class="form-label">Status</label>
+                            <select class="form-select" id="round-status" required>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Round Vote Counts</label>
+                        <div id="round-candidates">
+                            <!-- Candidates will be loaded dynamically -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitRoundEntry()">
+                    <i class="fas fa-save"></i> Submit Round Data
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Floating Action Buttons */
+.floating-buttons {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1000;
+}
+
+.fab-container {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.fab {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.fab-primary {
+    background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%);
+}
+
+.fab-secondary {
+    background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%);
+}
+
+.fab-menu-btn {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    width: 70px;
+    height: 70px;
+    font-size: 1.8rem;
+}
+
+.fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.fab-label {
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    margin-right: 15px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.fab-container:hover .fab-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* FAB Menu */
+.fab-menu {
+    position: relative;
+}
+
+.fab-options {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s ease;
+    transform-origin: bottom right;
+}
+
+.fab-menu.active .fab-options {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.fab-option {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+    color: white;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.fab-option:hover {
+    transform: scale(1.1);
+}
+
+/* Timeline */
+.timeline-marker {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .floating-buttons {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .fab {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .fab-menu-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+});
+
+// FAB Menu Toggle
+function toggleFabMenu() {
+    const menuFab = document.getElementById('menu-fab');
+    menuFab.classList.toggle('active');
+}
+
+// Open Booth Entry Modal
+function openBoothEntry() {
+    document.getElementById('menu-fab').classList.remove('active');
+    new bootstrap.Modal(document.getElementById('boothEntryModal')).show();
+}
+
+// Open Round Entry Modal
+function openRoundEntry() {
+    document.getElementById('menu-fab').classList.remove('active');
+    new bootstrap.Modal(document.getElementById('roundEntryModal')).show();
+}
+
+// View Reports
+function viewReports() {
+    document.getElementById('menu-fab').classList.remove('active');
+    window.location.href = '{% url "live_results" %}';
+}
+
+// Load constituencies based on district selection
+function loadConstituencies(districtSelect, constituencySelect) {
+    if (!districtSelect || !constituencySelect) {
+        console.error('Invalid elements passed to loadConstituencies');
+        return;
+    }
+    
+    // Check if already initialized
+    if (districtSelect.hasAttribute('data-initialized')) {
+        return;
+    }
+    
+    districtSelect.setAttribute('data-initialized', 'true');
+    
+    districtSelect.addEventListener('change', function() {
+        const districtId = this.value;
+        
+        // Clear and reset constituency dropdown
+        constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+        
+        if (districtId) {
+            const url = `/get-constituencies/?district_id=${districtId}`;
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (Array.isArray(data) && data.length > 0) {
+                        data.forEach(constituency => {
+                            const option = document.createElement('option');
+                            option.value = constituency.id;
+                            option.textContent = constituency.name;
+                            constituencySelect.appendChild(option);
+                        });
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No constituencies found';
+                        constituencySelect.appendChild(option);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading constituencies:', error);
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'Error loading constituencies';
+                    constituencySelect.appendChild(option);
+                });
+        }
+    });
+}
+
+// Load candidates for vote entry
+function loadCandidates(constituencySelect, candidatesContainer) {
+    if (!constituencySelect || !candidatesContainer) {
+        console.error('Invalid elements passed to loadCandidates');
+        return;
+    }
+    
+    // Check if already initialized
+    if (constituencySelect.hasAttribute('data-candidates-initialized')) {
+        return;
+    }
+    
+    constituencySelect.setAttribute('data-candidates-initialized', 'true');
+    
+    constituencySelect.addEventListener('change', function() {
+        const constituencyId = this.value;
+        candidatesContainer.innerHTML = '';
+        
+        if (constituencyId) {
+            const url = `/get-candidates/?constituency_id=${constituencyId}`;
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (Array.isArray(data)) {
+                        data.forEach(candidate => {
+                            const candidateDiv = document.createElement('div');
+                            candidateDiv.className = 'row mb-2';
+                            candidateDiv.innerHTML = `
+                                <div class="col-md-6">
+                                    <label class="form-label">${candidate.name} (${candidate.party__short_name})</label>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="number" class="form-control" name="votes_${candidate.id}" placeholder="Vote count" min="0">
+                                </div>
+                            `;
+                            candidatesContainer.appendChild(candidateDiv);
+                        });
+                    } else {
+                        console.error('Candidates data is not an array:', data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading candidates:', error);
+                    candidatesContainer.innerHTML = '<div class="alert alert-danger">Error loading candidates</div>';
+                });
+        }
+    });
+}
+
+// Initialize district-constituency loading for both modals
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Function to initialize dropdowns
+    function initializeAllDropdowns() {
+        // Main page test dropdowns
+        const mainDistrict = document.getElementById('main-district');
+        const mainConstituency = document.getElementById('main-constituency');
+        
+        if (mainDistrict && mainConstituency) {
+            loadConstituencies(mainDistrict, mainConstituency);
+        }
+        
+        // Booth entry modal
+        const boothDistrict = document.getElementById('booth-district');
+        const boothConstituency = document.getElementById('booth-constituency');
+        const boothCandidates = document.getElementById('booth-candidates');
+        
+        if (boothDistrict && boothConstituency) {
+            loadConstituencies(boothDistrict, boothConstituency);
+        }
+        
+        if (boothConstituency && boothCandidates) {
+            loadCandidates(boothConstituency, boothCandidates);
+        }
+        
+        // Round entry modal
+        const roundDistrict = document.getElementById('round-district');
+        const roundConstituency = document.getElementById('round-constituency');
+        const roundCandidates = document.getElementById('round-candidates');
+        
+        if (roundDistrict && roundConstituency) {
+            loadConstituencies(roundDistrict, roundConstituency);
+        }
+        
+        if (roundConstituency && roundCandidates) {
+            loadCandidates(roundConstituency, roundCandidates);
+        }
+    }
+    
+    // Initialize immediately
+    initializeAllDropdowns();
+    
+    // Reinitialize when modals are shown
+    const boothModal = document.getElementById('boothEntryModal');
+    const roundModal = document.getElementById('roundEntryModal');
+    
+    if (boothModal) {
+        boothModal.addEventListener('shown.bs.modal', initializeAllDropdowns);
+    }
+    
+    if (roundModal) {
+        roundModal.addEventListener('shown.bs.modal', initializeAllDropdowns);
+    }
+    
+    // Update time display
+    updateTime();
+    setInterval(updateTime, 60000); // Update every minute
+});
+
+// Submit booth entry
+function submitBoothEntry() {
+    const form = document.getElementById('boothEntryForm');
+    const formData = new FormData(form);
+    
+    // Add booth-specific data
+    formData.append('entry_type', 'booth');
+    formData.append('booth_number', document.getElementById('booth-number').value);
+    formData.append('booth_name', document.getElementById('booth-name').value);
+    
+    // Submit to server
+    fetch('/reporter/submit-entry/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('boothEntryModal')).hide();
+            showSuccessMessage('Booth entry submitted successfully!');
+            form.reset();
+        } else {
+            showErrorMessage('Error submitting booth entry: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorMessage('Network error occurred');
+    });
+}
+
+// Submit round entry
+function submitRoundEntry() {
+    const form = document.getElementById('roundEntryForm');
+    const formData = new FormData(form);
+    
+    // Add round-specific data
+    formData.append('entry_type', 'round');
+    formData.append('round_number', document.getElementById('round-number').value);
+    formData.append('round_time', document.getElementById('round-time').value);
+    formData.append('round_status', document.getElementById('round-status').value);
+    
+    // Submit to server
+    fetch('/reporter/submit-entry/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('roundEntryModal')).hide();
+            showSuccessMessage('Round entry submitted successfully!');
+            form.reset();
+        } else {
+            showErrorMessage('Error submitting round entry: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorMessage('Network error occurred');
+    });
+}
+
+// Utility functions
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-IN', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: false 
+    });
+    const timeElement = document.getElementById('last-update');
+    if (timeElement) {
+        timeElement.textContent = timeString;
+    }
+}
+
+function showSuccessMessage(message) {
+    // You can implement a toast notification here
+    alert(message);
+}
+
+function showErrorMessage(message) {
+    // You can implement a toast notification here
+    alert(message);
+}
+
+// Individual FAB button handlers
+document.getElementById('booth-fab').addEventListener('click', openBoothEntry);
+document.getElementById('round-fab').addEventListener('click', openRoundEntry);
+</script>
+{% endblock %}

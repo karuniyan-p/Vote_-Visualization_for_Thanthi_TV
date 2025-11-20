@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Access Instructions - Thanthi TV</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .logo {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+        .method {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #007bff;
+        }
+        .method h3 {
+            color: #007bff;
+            margin-top: 0;
+        }
+        .command {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .url-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c3e6cb;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .status {
+            background: #e7f5e7;
+            border: 1px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .credentials {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">📱</div>
+            <h1>வெளியே அணுகல் வழிமுறைகள்</h1>
+            <h2>Public Access Instructions</h2>
+        </div>
+
+        <div class="status">
+            <h3>🟢 Server Status: Running</h3>
+            <p><strong>Local Server:</strong> http://127.0.0.1:8000</p>
+            <p><strong>Network IP:</strong> http://172.20.231.147:8000</p>
+            <p><strong>Status:</strong> ✅ Online & Ready</p>
+        </div>
+
+        <div class="method">
+            <h3>🚀 முறை 1: Ngrok (Recommended)</h3>
+            <p><strong>Download:</strong> <a href="https://ngrok.com/download" target="_blank">https://ngrok.com/download</a></p>
+            <p><strong>Steps:</strong></p>
+            <ol>
+                <li>Download ngrok for Windows</li>
+                <li>Extract ngrok.exe</li>
+                <li>Open Command Prompt</li>
+                <li>Run this command:</li>
+            </ol>
+            <div class="command">ngrok http 8000</div>
+            <p>நீங்கள் ஒரு public URL பார்ப்பீர்கள்:</p>
+            <div class="url-box">https://xxxxx.ngrok.io</div>
+            <p>அந்த URL-ஐ மொபைலில் பயன்படுத்தவும்!</p>
+        </div>
+
+        <div class="method">
+            <h3>🌐 முறை 2: Serveo (No Account Needed)</h3>
+            <p>Command Prompt-ல் இதை run செய்யவும்:</p>
+            <div class="command">ssh -R 80:localhost:8000 serveo.net</div>
+            <p>Public URL தானாக generate ஆகும்</p>
+        </div>
+
+        <div class="method">
+            <h3>☁️ முறை 3: LocalTunnel</h3>
+            <p>Node.js install செய்ய வேண்டும்:</p>
+            <div class="command">npm install -g localtunnel<br>lt --port 8000</div>
+        </div>
+
+        <div class="credentials">
+            <h3>🔑 Login Credentials</h3>
+            <p><strong>Sample Username:</strong> chennaicentral</p>
+            <p><strong>Password:</strong> 123</p>
+            <p><strong>Total Accounts:</strong> 220 constituencies</p>
+            <p><strong>All Passwords:</strong> Default is "123"</p>
+        </div>
+
+        <div class="method">
+            <h3>📱 Mobile URLs (After Public Tunnel)</h3>
+            <p>Replace <code>YOUR_PUBLIC_URL</code> with ngrok/serveo URL:</p>
+            <div class="command">
+                YOUR_PUBLIC_URL/mobile-login/<br>
+                YOUR_PUBLIC_URL/mobile-test/<br>
+                YOUR_PUBLIC_URL/simple-reporter/
+            </div>
+        </div>
+
+        <div class="status">
+            <h3>✅ System Ready For</h3>
+            <ul>
+                <li>📱 Mobile Reporter Login (223 constituencies)</li>
+                <li>🗳️ Booth-wise Vote Entry (1-14 → 15-28 → 29-42)</li>
+                <li>📝 Round-wise Manual Entry</li>
+                <li>🔐 Password Management</li>
+                <li>🎯 Tamil Language Interface</li>
+                <li>📺 Thanthi TV Professional Branding</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

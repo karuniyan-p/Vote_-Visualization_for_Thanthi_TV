@@ -1,0 +1,188 @@
+/* Batch Vote Entry Styles */
+.batch-entry-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+.batch-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.batch-btn {
+    border: 2px solid #DC143C;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: white;
+}
+
+.batch-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(220, 20, 60, 0.3);
+}
+
+.batch-btn.completed {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border-color: #28a745;
+}
+
+.batch-btn.active {
+    background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+    color: white;
+}
+
+.candidate-input-card {
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.candidate-input-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.party-symbol {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: white;
+    margin-right: 15px;
+}
+
+.vote-input {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+.vote-input:focus {
+    border-color: #DC143C;
+    box-shadow: 0 0 0 0.2rem rgba(220, 20, 60, 0.25);
+}
+
+.submit-btn {
+    background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+    border: none;
+    border-radius: 50px;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 20, 60, 0.4);
+}
+
+.progress-indicator {
+    background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #28a745;
+    transition: width 0.5s ease;
+}
+
+.thanthi-card {
+    border: 2px solid #DC143C;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.thanthi-card-header {
+    background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+    color: white;
+    padding: 20px;
+    border-bottom: none;
+}
+
+.live-indicator {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.toast-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    min-width: 300px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .batch-selector {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .candidate-input-card {
+        margin-bottom: 15px;
+    }
+    
+    .party-symbol {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        margin-right: 10px;
+    }
+    
+    .vote-input {
+        font-size: 1rem;
+        padding: 10px 12px;
+    }
+    
+    .submit-btn {
+        font-size: 1rem;
+        padding: 12px 30px;
+    }
+}
+
+/* Animation for form submission */
+.form-submitting {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.form-submitting .submit-btn {
+    background: #6c757d;
+}
+
+/* Success animations */
+.batch-completed {
+    animation: completionGlow 1s ease-in-out;
+}
+
+@keyframes completionGlow {
+    0% { box-shadow: 0 0 5px #28a745; }
+    50% { box-shadow: 0 0 20px #28a745; }
+    100% { box-shadow: 0 0 5px #28a745; }
+}

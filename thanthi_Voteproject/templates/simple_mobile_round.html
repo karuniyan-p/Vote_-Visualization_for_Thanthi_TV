@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Simple Round Entry - Thanthi TV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: #d32f2f;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .vote-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            background: #fff;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+        
+        .vote-input:focus {
+            border-color: #007bff;
+            outline: none;
+            background: #f8f9ff;
+        }
+        
+        .vote-input::-webkit-outer-spin-button,
+        .vote-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        
+        .btn-primary { background: #007bff; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .total-display {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .party-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid;
+        }
+        
+        .dmk { border-left-color: #e91e63; }
+        .admk { border-left-color: #4caf50; }
+        .bjp { border-left-color: #ff5722; }
+        .ntk { border-left-color: #9c27b0; }
+        .others { border-left-color: #607d8b; }
+        
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .round-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .round-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .round-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .round-btn.completed {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        /* Ensure inputs work on all devices */
+        input[type="number"] {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+            -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+        }
+        
+        /* Android specific fixes */
+        @media screen and (max-device-width: 480px) {
+            .vote-input {
+                font-size: 20px;
+                padding: 18px;
+                min-height: 56px;
+            }
+            
+            .btn {
+                font-size: 20px;
+                padding: 18px;
+                min-height: 56px;
+            }
+            
+            .label {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>📺 THANTHI TV</h2>
+        <p>Simple Round Entry</p>
+        <small>Constituency: {{ constituency.name|default:"Test" }}</small>
+    </div>
+
+    <div class="container">
+        <h3>🔄 Round Vote Entry</h3>
+        <p>Select a round and enter total votes:</p>
+        
+        <div class="round-selector">
+            <div class="round-btn active" onclick="selectRound(1)">Round 1</div>
+            <div class="round-btn" onclick="selectRound(2)">Round 2</div>
+            <div class="round-btn" onclick="selectRound(3)">Round 3</div>
+        </div>
+        
+        <div id="current-round" style="text-align: center; font-weight: bold; margin: 20px 0; font-size: 18px;">
+            Current Round: <span id="round-number">1</span>
+        </div>
+        
+        <div class="party-section dmk">
+            <div class="input-group">
+                <label class="label">🔴 DMK Total Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="dmk-votes" 
+                       min="0" 
+                       max="99999" 
+                       placeholder="Enter total DMK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section admk">
+            <div class="input-group">
+                <label class="label">🟢 ADMK Total Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="admk-votes" 
+                       min="0" 
+                       max="99999" 
+                       placeholder="Enter total ADMK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section bjp">
+            <div class="input-group">
+                <label class="label">🟠 BJP Total Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="bjp-votes" 
+                       min="0" 
+                       max="99999" 
+                       placeholder="Enter total BJP votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section ntk">
+            <div class="input-group">
+                <label class="label">🟣 NTK Total Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="ntk-votes" 
+                       min="0" 
+                       max="99999" 
+                       placeholder="Enter total NTK votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="party-section others">
+            <div class="input-group">
+                <label class="label">⚫ Others Total Votes</label>
+                <input type="number" 
+                       class="vote-input" 
+                       id="others-votes" 
+                       min="0" 
+                       max="99999" 
+                       placeholder="Enter total Others votes"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       oninput="calculateTotal()"
+                       onfocus="this.select()">
+            </div>
+        </div>
+        
+        <div class="total-display" id="total-display">
+            Round Total: 0 votes
+        </div>
+        
+        <button class="btn btn-success" onclick="saveRound()">
+            💾 Save Round Data
+        </button>
+        
+        <button class="btn btn-warning" onclick="clearInputs()">
+            🗑️ Clear All
+        </button>
+        
+        <button class="btn btn-primary" onclick="fillSample()">
+            🎲 Fill Sample Data
+        </button>
+    </div>
+
+    <div class="container">
+        <h3>🔄 Quick Actions</h3>
+        <button class="btn btn-primary" onclick="window.location.href='/simple-booth-entry/'">
+            📊 Switch to Booth Entry
+        </button>
+        <button class="btn btn-danger" onclick="window.location.href='/mobile/login/'">
+            🚪 Logout
+        </button>
+    </div>
+
+    <div id="message-area"></div>
+
+    <script>
+        let currentRound = 1;
+        let roundData = {};
+        
+        // Get CSRF token
+        function getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        }
+        
+        // Select round
+        function selectRound(roundNum) {
+            currentRound = roundNum;
+            document.getElementById('round-number').textContent = roundNum;
+            
+            // Update round button styles
+            document.querySelectorAll('.round-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load saved data if exists
+            if (roundData[roundNum]) {
+                const data = roundData[roundNum];
+                document.getElementById('dmk-votes').value = data.dmk || '';
+                document.getElementById('admk-votes').value = data.admk || '';
+                document.getElementById('bjp-votes').value = data.bjp || '';
+                document.getElementById('ntk-votes').value = data.ntk || '';
+                document.getElementById('others-votes').value = data.others || '';
+                calculateTotal();
+            } else {
+                clearInputs();
+            }
+        }
+        
+        // Calculate total
+        function calculateTotal() {
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            document.getElementById('total-display').textContent = `Round Total: ${total} votes`;
+            
+            // Change color based on total
+            const display = document.getElementById('total-display');
+            if (total > 0) {
+                display.style.background = '#d4edda';
+                display.style.color = '#155724';
+            } else {
+                display.style.background = '#e3f2fd';
+                display.style.color = '#333';
+            }
+        }
+        
+        // Save round data
+        function saveRound() {
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            
+            if (total === 0) {
+                showMessage('Please enter at least some votes before saving!', 'error');
+                return;
+            }
+            
+            // Save locally
+            roundData[currentRound] = { dmk, admk, bjp, ntk, others, total };
+            
+            // Mark round as completed
+            document.querySelectorAll('.round-btn').forEach((btn, index) => {
+                if (btn.textContent.includes(currentRound.toString())) {
+                    btn.classList.add('completed');
+                }
+            });
+            
+            // Try to save to server
+            const saveData = {
+                round_number: currentRound,
+                round_data: {
+                    dmk: dmk,
+                    admk: admk,
+                    bjp: bjp,
+                    ntk: ntk,
+                    others: others,
+                    total: total,
+                    isManual: true,
+                    entryTime: new Date().toLocaleString()
+                }
+            };
+            
+            fetch('/api/mobile/save-round-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(`✅ Round ${currentRound} saved successfully! Total: ${total} votes`, 'success');
+                } else {
+                    showMessage(`⚠️ Round ${currentRound} saved locally (server: ${data.error})`, 'success');
+                }
+            })
+            .catch(error => {
+                showMessage(`✅ Round ${currentRound} saved locally! Total: ${total} votes`, 'success');
+                console.log('Server error:', error);
+            });
+            
+            // Auto-advance to next round
+            if (currentRound < 3) {
+                setTimeout(() => {
+                    selectRound(currentRound + 1);
+                    document.querySelectorAll('.round-btn')[currentRound].click();
+                }, 1500);
+            }
+        }
+        
+        // Clear inputs
+        function clearInputs() {
+            document.getElementById('dmk-votes').value = '';
+            document.getElementById('admk-votes').value = '';
+            document.getElementById('bjp-votes').value = '';
+            document.getElementById('ntk-votes').value = '';
+            document.getElementById('others-votes').value = '';
+            calculateTotal();
+        }
+        
+        // Fill sample data
+        function fillSample() {
+            document.getElementById('dmk-votes').value = '15000';
+            document.getElementById('admk-votes').value = '12000';
+            document.getElementById('bjp-votes').value = '8000';
+            document.getElementById('ntk-votes').value = '5000';
+            document.getElementById('others-votes').value = '3000';
+            calculateTotal();
+        }
+        
+        // Show message
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('message-area');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'error' ? 'error-msg' : 'success-msg';
+            messageDiv.textContent = text;
+            
+            messageArea.innerHTML = '';
+            messageArea.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 4000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotal();
+            
+            // Add touch event listeners for better mobile interaction
+            document.querySelectorAll('.vote-input').forEach(input => {
+                input.addEventListener('touchstart', function() {
+                    setTimeout(() => {
+                        this.focus();
+                        this.select();
+                    }, 100);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

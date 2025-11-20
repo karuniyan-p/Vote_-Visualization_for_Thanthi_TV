@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Thanthi TV - Live Election Results 2025{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-tv"></i> Thanthi TV Live Election Coverage
+        </h1>
+        <p class="lead mb-4">
+            தமிழ்நாடு தேர்தல் முடிவுகள் 2025 - நேரலை கவரேஜ்<br>
+            Tamil Nadu Election Results 2025 - Live Breaking News Coverage
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'live_vote_entry' %}" class="btn btn-light btn-lg">
+                <i class="fas fa-broadcast-tower"></i> Live Counting
+            </a>
+            <a href="{% url 'live_results' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-chart-pie"></i> Live Results
+            </a>
+            <a href="{% url 'results' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-trophy"></i> Final Results
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="d-inline-block thanthi-blue text-white rounded-circle p-3 mb-3">
+                        <i class="fas fa-broadcast-tower fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Live News Coverage</h5>
+                    <p class="card-text">Professional round-wise vote counting for live television broadcasting with real-time updates</p>
+                    <a href="{% url 'live_vote_entry' %}" class="btn btn-primary">
+                        <i class="fas fa-tv"></i> Start Live Counting
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="d-inline-block thanthi-red text-white rounded-circle p-3 mb-3">
+                        <i class="fas fa-chart-pie fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Live Results Dashboard</h5>
+                    <p class="card-text">Real-time election results with interactive charts, progress tracking, and candidate rankings</p>
+                    <a href="{% url 'live_results' %}" class="btn btn-primary">
+                        <i class="fas fa-chart-line"></i> View Live Results
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="d-inline-block thanthi-blue text-white rounded-circle p-3 mb-3">
+                        <i class="fas fa-trophy fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Final Results</h5>
+                    <p class="card-text">Comprehensive election results summary with complete constituency-wise breakdown</p>
+                    <a href="{% url 'results' %}" class="btn btn-primary">
+                        <i class="fas fa-trophy"></i> Final Results
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Row -->
+    <div class="row mt-5">
+        <div class="col-md-3 mb-4">
+            <div class="card text-center" style="background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%); color: white;">
+                <div class="card-body">
+                    <h2 class="text-white">{{ total_districts }}</h2>
+                    <p class="card-text">Districts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card text-center" style="background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%); color: white;">
+                <div class="card-body">
+                    <h2 class="text-white">{{ total_constituencies }}</h2>
+                    <p class="card-text">Constituencies</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card text-center" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); color: white;">
+                <div class="card-body">
+                    <h2 class="text-white">250</h2>
+                    <p class="card-text">Counting Rounds</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card text-center" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white;">
+                <div class="card-body">
+                    <h2 class="text-white">{{ total_entries }}</h2>
+                    <p class="card-text">Vote Entries</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, var(--thanthi-blue) 0%, var(--thanthi-blue-light) 100%);">
+                    <h5><i class="fas fa-info-circle"></i> How to Use</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li><strong>Enter Vote Data:</strong> Use the vote entry form to input constituency-wise results</li>
+                        <li><strong>Select District:</strong> Choose the district first, then constituency</li>
+                        <li><strong>Add Candidates:</strong> Select candidates and enter their vote counts</li>
+                        <li><strong>View Results:</strong> Analyze the data through the results dashboard</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, var(--thanthi-red) 0%, var(--thanthi-red-light) 100%);">
+                    <h5><i class="fas fa-chart-line"></i> Features</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check" style="color: var(--thanthi-blue);"></i> District-wise constituency mapping</li>
+                        <li><i class="fas fa-check" style="color: var(--thanthi-blue);"></i> Real-time vote percentage calculation</li>
+                        <li><i class="fas fa-check" style="color: var(--thanthi-blue);"></i> Candidate and party management</li>
+                        <li><i class="fas fa-check" style="color: var(--thanthi-blue);"></i> Assembly & Parliamentary constituencies</li>
+                        <li><i class="fas fa-check" style="color: var(--thanthi-blue);"></i> Responsive data visualization</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

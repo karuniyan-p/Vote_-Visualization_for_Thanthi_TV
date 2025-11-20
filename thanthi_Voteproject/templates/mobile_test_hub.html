@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Testing Hub - Thanthi TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .container {
+            padding: 20px;
+        }
+        
+        .test-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .test-link {
+            display: block;
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            border: none;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .test-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            color: white;
+        }
+        
+        .status-working {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        
+        .status-simple {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+        }
+        
+        .status-tamil {
+            background: linear-gradient(45deg, #dc3545, #e83e8c);
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .current-url {
+            background: rgba(0,0,0,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+        
+        .instructions {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-mobile-alt me-2"></i>Mobile Testing Hub</h1>
+            <p>Thanthi TV Election Reporting System</p>
+        </div>
+        
+        <div class="current-url">
+            <strong>Current URL:</strong> https://configuration-burns-submissions-round.trycloudflare.com
+        </div>
+        
+        <div class="instructions">
+            <h5><i class="fas fa-info-circle me-2"></i>Testing Instructions:</h5>
+            <ul>
+                <li>सभी mobile interfaces test करें</li>
+                <li>Booth entry में votes enter करके save करें</li>
+                <li>Mobile keyboard properly work कर रहा है या नहीं check करें</li>
+                <li>Tamil interface में Tamil text properly show हो रहा है या नहीं check करें</li>
+            </ul>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-sign-in-alt me-2"></i>Login Pages</h4>
+            <a href="/mobile-login/" class="test-link status-working">
+                <i class="fas fa-mobile-screen me-2"></i>Main Mobile Login (Professional)
+            </a>
+            <a href="/simple-mobile-login/" class="test-link status-simple">
+                <i class="fas fa-mobile me-2"></i>Simple Mobile Login (Basic)
+            </a>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-vote-yea me-2"></i>Booth Entry Pages</h4>
+            <a href="/mobile-booth-entry/" class="test-link status-working">
+                <i class="fas fa-poll me-2"></i>Main Booth Entry (Advanced)
+            </a>
+            <a href="/simple-mobile-booth/" class="test-link status-simple">
+                <i class="fas fa-list me-2"></i>Simple Booth Entry (Guaranteed Working)
+            </a>
+            <a href="/tamil-booth-entry/" class="test-link status-tamil">
+                <i class="fas fa-language me-2"></i>Tamil Booth Entry (Full Tamil)
+            </a>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-clock me-2"></i>Round Entry Pages</h4>
+            <a href="/mobile-round-entry/" class="test-link status-working">
+                <i class="fas fa-chart-line me-2"></i>Main Round Entry (Advanced)
+            </a>
+            <a href="/simple-mobile-round/" class="test-link status-simple">
+                <i class="fas fa-edit me-2"></i>Simple Round Entry (Basic)
+            </a>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-tools me-2"></i>Working Interfaces Hub</h4>
+            <a href="/mobile-working-hub/" class="test-link">
+                <i class="fas fa-cogs me-2"></i>All Working Mobile Interfaces
+            </a>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-user-circle me-2"></i>Demo Login Credentials</h4>
+            <div class="row">
+                <div class="col-6">
+                    <strong>Username:</strong> reporter_001<br>
+                    <strong>Password:</strong> 123
+                </div>
+                <div class="col-6">
+                    <strong>Constituency:</strong> Chennai Central<br>
+                    <strong>Reporter ID:</strong> TTV001
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-card">
+            <h4><i class="fas fa-exclamation-triangle me-2"></i>Common Issues & Solutions</h4>
+            <ul>
+                <li><strong>CSRF Error:</strong> Refresh page and try again</li>
+                <li><strong>Input not working:</strong> Try Simple versions</li>
+                <li><strong>Save not working:</strong> Check internet connection</li>
+                <li><strong>Tamil not showing:</strong> Use Tamil Booth Entry page</li>
+            </ul>
+        </div>
+        
+        <div class="test-card text-center">
+            <h5><i class="fas fa-phone me-2"></i>Contact Support</h5>
+            <p>If any interface is not working properly, please report:<br>
+            📱 Which device you're using<br>
+            🌐 Which page is not working<br>
+            ❌ What error you're seeing</p>
+        </div>
+    </div>
+    
+    <script>
+        // Add click tracking
+        document.querySelectorAll('.test-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                console.log('Testing:', this.textContent.trim());
+            });
+        });
+        
+        // Show current time
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleString('ta-IN', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.title = `Mobile Testing Hub - ${timeStr}`;
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Test Constituency Loading{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2>Test Constituency Loading</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="test-district" class="form-label">Select District:</label>
+                <select class="form-select" id="test-district">
+                    <option value="">Select District</option>
+                    {% for district in districts %}
+                    <option value="{{ district.id }}">{{ district.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="test-constituency" class="form-label">Select Constituency:</label>
+                <select class="form-select" id="test-constituency">
+                    <option value="">Select Constituency</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <button type="button" class="btn btn-primary" onclick="testDirectAPI()">Test Direct API</button>
+                <button type="button" class="btn btn-secondary" onclick="clearLogs()">Clear Logs</button>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <h5>Debug Logs:</h5>
+            <div id="debug-logs" style="background: #f8f9fa; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto;">
+                <p><em>Logs will appear here...</em></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function log(message) {
+    const logsDiv = document.getElementById('debug-logs');
+    const timestamp = new Date().toLocaleTimeString();
+    logsDiv.innerHTML += `<div><strong>${timestamp}:</strong> ${message}</div>`;
+    logsDiv.scrollTop = logsDiv.scrollHeight;
+}
+
+function clearLogs() {
+    document.getElementById('debug-logs').innerHTML = '<p><em>Logs cleared...</em></p>';
+}
+
+// Test the constituency loading
+document.getElementById('test-district').addEventListener('change', function() {
+    const districtId = this.value;
+    log(`District selected: ${districtId}`);
+    
+    const constituencySelect = document.getElementById('test-constituency');
+    constituencySelect.innerHTML = '<option value="">Loading...</option>';
+    
+    if (districtId) {
+        const url = `/get-constituencies/?district_id=${districtId}`;
+        log(`Fetching from URL: ${url}`);
+        
+        fetch(url)
+            .then(response => {
+                log(`Response status: ${response.status}`);
+                log(`Response OK: ${response.ok}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                log(`Data received: ${JSON.stringify(data)}`);
+                log(`Data type: ${Array.isArray(data) ? 'Array' : typeof data}`);
+                log(`Data length: ${Array.isArray(data) ? data.length : 'N/A'}`);
+                
+                constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    data.forEach((constituency, index) => {
+                        log(`Adding constituency ${index + 1}: ${constituency.name} (ID: ${constituency.id})`);
+                        const option = document.createElement('option');
+                        option.value = constituency.id;
+                        option.textContent = constituency.name;
+                        constituencySelect.appendChild(option);
+                    });
+                    log(`Successfully added ${data.length} constituencies`);
+                } else {
+                    log('No constituencies found in response');
+                    constituencySelect.innerHTML = '<option value="">No constituencies found</option>';
+                }
+            })
+            .catch(error => {
+                log(`Error: ${error.message}`);
+                constituencySelect.innerHTML = '<option value="">Error loading constituencies</option>';
+            });
+    } else {
+        constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+        log('District cleared');
+    }
+});
+
+// Test direct API call
+function testDirectAPI() {
+    const districtId = document.getElementById('test-district').value;
+    if (!districtId) {
+        log('Please select a district first');
+        return;
+    }
+    
+    const url = `/get-constituencies/?district_id=${districtId}`;
+    log(`Testing direct API call to: ${url}`);
+    
+    fetch(url)
+        .then(response => response.text())
+        .then(text => {
+            log(`Raw response: ${text}`);
+            try {
+                const json = JSON.parse(text);
+                log(`Parsed JSON: ${JSON.stringify(json, null, 2)}`);
+            } catch (e) {
+                log(`Failed to parse as JSON: ${e.message}`);
+            }
+        })
+        .catch(error => {
+            log(`API test error: ${error.message}`);
+        });
+}
+
+// Log page load
+log('Test page loaded successfully');
+</script>
+{% endblock %}

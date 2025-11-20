@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Vote Entry - Thanthi TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .vote-container {
+            padding: 20px;
+        }
+        
+        .vote-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header-card {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            text-align: center;
+        }
+        
+        .thanthi-logo {
+            background: white;
+            color: #ff6b6b;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .entry-type-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px 0;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .entry-type-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .entry-type-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .constituency-info {
+            background: linear-gradient(45deg, #17a2b8, #6f42c1);
+            color: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-icon {
+            color: #28a745;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="vote-container">
+        <!-- Header -->
+        <div class="vote-card header-card">
+            <div class="thanthi-logo">
+                <i class="fas fa-vote-yea"></i>
+            </div>
+            <h4 class="mb-1">Mobile Vote Entry</h4>
+            <p class="mb-0">{{ constituency.name }}</p>
+            <small>{{ constituency.district.name }} District</small>
+        </div>
+        
+        <!-- Back Button -->
+        <a href="{% url 'mobile_dashboard' %}" class="back-btn">
+            <i class="fas fa-arrow-left me-2"></i>Dashboard-க்கு திரும்பவும்
+        </a>
+        
+        <!-- Constituency Info -->
+        <div class="vote-card">
+            <div class="constituency-info">
+                <h6 class="mb-1">
+                    <i class="fas fa-map-marker-alt me-2"></i>Assigned Constituency
+                </h6>
+                <h5 class="mb-1">{{ constituency.name }}</h5>
+                <small>Reporter: {{ user.username }}</small>
+            </div>
+        </div>
+        
+        <!-- Vote Entry Options -->
+        <div class="vote-card">
+            <h5 class="mb-4">
+                <i class="fas fa-edit me-2"></i>Vote Entry Methods
+            </h5>
+            
+            <button class="entry-type-btn" onclick="startBoothEntry()">
+                <i class="fas fa-building me-3"></i>
+                <div>
+                    <div>Booth-wise Entry</div>
+                    <small style="opacity: 0.8;">14 போத்கள் ஒரு சேரா எண்ட்ரி செய்யவும்</small>
+                </div>
+            </button>
+            
+            <button class="entry-type-btn" onclick="startRoundEntry()" style="background: linear-gradient(45deg, #007bff, #6f42c1);">
+                <i class="fas fa-rotate me-3"></i>
+                <div>
+                    <div>Round-wise Entry</div>
+                    <small style="opacity: 0.8;">மேனுவல் round wise எண்ட்ரி செய்யவும்</small>
+                </div>
+            </button>
+        </div>
+        
+        <!-- Features -->
+        <div class="vote-card">
+            <h6 class="mb-3">
+                <i class="fas fa-star me-2"></i>Available Features
+            </h6>
+            <ul class="feature-list">
+                <li>
+                    <i class="fas fa-check-circle feature-icon"></i>
+                    14 booth continuous entry system
+                </li>
+                <li>
+                    <i class="fas fa-check-circle feature-icon"></i>
+                    Automatic booth progression (1-14 → 15-28)
+                </li>
+                <li>
+                    <i class="fas fa-check-circle feature-icon"></i>
+                    Manual round entry with protection
+                </li>
+                <li>
+                    <i class="fas fa-check-circle feature-icon"></i>
+                    Real-time vote calculation
+                </li>
+                <li>
+                    <i class="fas fa-check-circle feature-icon"></i>
+                    Tamil language interface
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="vote-card">
+            <h6 class="mb-3">
+                <i class="fas fa-info-circle me-2"></i>வழிமுறைகள்
+            </h6>
+            <div class="small text-muted">
+                <p><strong>Booth Entry:</strong> 14 booths-ஐ ஒரே செட்-ல் நிரப்பி submit செய்யவும். தானாக அடுத்த 14 booths வரும்.</p>
+                <p><strong>Round Entry:</strong> ஒவ்வொரு round-ம் தனித்தனியாக enter செய்யலாம். Manual entry மற்றும் booth aggregation இரண்டும் supported.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function startBoothEntry() {
+            // Show loading
+            showLoading();
+            
+            // Navigate to booth entry page
+            window.location.href = '{% url "mobile_booth_entry" %}';
+        }
+        
+        function startRoundEntry() {
+            // Show loading
+            showLoading();
+            
+            // Navigate to round entry page
+            window.location.href = '{% url "mobile_round_entry" %}';
+        }
+        
+        function showLoading() {
+            // Add loading state to buttons
+            const buttons = document.querySelectorAll('.entry-type-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+            });
+        }
+        
+        // Mobile optimizations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prevent zoom on input focus for iOS
+            const viewport = document.querySelector('meta[name="viewport"]');
+            
+            // Add touch feedback to buttons
+            const buttons = document.querySelectorAll('.entry-type-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.98)';
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Mobile Booth Entry - Thanthi TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .mobile-container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header-bar {
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            margin: 0 15px;
+        }
+        
+        .header-title h6 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header-title small {
+            opacity: 0.9;
+            font-size: 12px;
+        }
+        
+        .progress-indicator {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .booth-set-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .set-header {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .set-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .set-progress {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .booth-grid {
+            padding: 20px;
+        }
+        
+        .booth-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .booth-number {
+            background: #007bff;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .booth-inputs {
+            flex: 1;
+        }
+        
+        .party-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .party-label {
+            width: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .party-label.dmk { color: #ff9800; }
+        .party-label.admk { color: #4caf50; }
+        .party-label.bjp { color: #ff5722; }
+        .party-label.ntk { color: #9c27b0; }
+        .party-label.others { color: #607d8b; }
+        
+        .vote-input {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 16px;
+            text-align: center;
+            width: 70px;
+            background: white;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+            /* Mobile optimization */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        
+        .vote-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            -webkit-user-select: auto;
+            user-select: auto;
+            background: #f8f9ff;
+        }
+        
+        .booth-total {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: linear-gradient(45deg, #17a2b8, #007bff);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .action-section {
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #007bff;
+        }
+        
+        .summary-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-save {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background: linear-gradient(45deg, #20c997, #17a2b8);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-next {
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: linear-gradient(45deg, #6f42c1, #007bff);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: linear-gradient(45deg, #fd7e14, #dc3545);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3);
+        }
+        
+        .success-message {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .party-totals {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .party-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+        }
+        
+        .party-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .party-votes {
+            font-weight: 700;
+            font-size: 16px;
+            color: #007bff;
+        }
+        
+        /* Android-specific optimizations */
+        @media screen and (max-device-width: 480px) {
+            .vote-input {
+                font-size: 18px;
+                padding: 12px 15px;
+                width: 85px;
+                min-height: 44px; /* iOS touch target size */
+                border-radius: 10px;
+                border-width: 3px;
+            }
+            
+            .vote-input:focus {
+                border-width: 3px;
+                transform: scale(1.02);
+                background: #f0f8ff;
+            }
+            
+            .booth-number {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .action-btn {
+                padding: 18px;
+                font-size: 18px;
+                min-height: 50px;
+            }
+            
+            .party-row {
+                margin: 8px 0;
+                padding: 5px;
+            }
+        }
+        
+        /* Touch feedback */
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .vote-input:focus {
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        
+        /* Hide number input spinners */
+        .vote-input::-webkit-outer-spin-button,
+        .vote-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header Bar -->
+        <div class="header-bar">
+            <a href="/mobile-dashboard/" class="back-btn">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+            <div class="header-title">
+                <h6>Booth Entry</h6>
+                <small>{{ constituency.name }}</small>
+            </div>
+            <div class="progress-indicator" id="progress-indicator">
+                Set 1/3
+            </div>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="success-message" style="display: none;" class="mx-3 mt-3">
+            <div class="success-message">
+                <i class="fas fa-check-circle me-2"></i>
+                <span id="success-text">Set saved successfully!</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Current Booth Set -->
+            <div class="booth-set-card">
+                <div class="set-header">
+                    <h5 class="set-title" id="set-title">Booths 1-14</h5>
+                    <div class="set-progress" id="set-progress">14 Booths</div>
+                </div>
+                
+                <div class="booth-grid" id="booth-grid">
+                    <!-- Booth entries will be generated here -->
+                </div>
+            </div>
+            
+            <!-- Action Section -->
+            <div class="action-section">
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-number" id="total-booths">14</div>
+                        <div class="summary-label">Total Booths</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="total-votes">0</div>
+                        <div class="summary-label">Total Votes</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="completed-booths">0</div>
+                        <div class="summary-label">Completed</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="avg-votes">0</div>
+                        <div class="summary-label">Avg/Booth</div>
+                    </div>
+                </div>
+                
+                <!-- Party Totals -->
+                <div class="party-totals">
+                    <h6 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Party-wise Totals</h6>
+                    <div class="party-total-row">
+                        <span class="party-name" style="color: #ff9800;">DMK</span>
+                        <span class="party-votes" id="dmk-total">0</span>
+                    </div>
+                    <div class="party-total-row">
+                        <span class="party-name" style="color: #4caf50;">ADMK</span>
+                        <span class="party-votes" id="admk-total">0</span>
+                    </div>
+                    <div class="party-total-row">
+                        <span class="party-name" style="color: #ff5722;">BJP</span>
+                        <span class="party-votes" id="bjp-total">0</span>
+                    </div>
+                    <div class="party-total-row">
+                        <span class="party-name" style="color: #9c27b0;">NTK</span>
+                        <span class="party-votes" id="ntk-total">0</span>
+                    </div>
+                    <div class="party-total-row">
+                        <span class="party-name" style="color: #607d8b;">Others</span>
+                        <span class="party-votes" id="others-total">0</span>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mt-4">
+                    <button class="action-btn btn-save" onclick="saveCurrentSet()">
+                        <i class="fas fa-save me-2"></i>Save Current Set
+                    </button>
+                    
+                    <button class="action-btn btn-next" onclick="nextBoothSet()" style="display: none;" id="next-btn">
+                        <i class="fas fa-arrow-right me-2"></i>Next Set (Booths <span id="next-range">15-28</span>)
+                    </button>
+                    
+                    <button class="action-btn btn-clear" onclick="clearAllInputs()">
+                        <i class="fas fa-eraser me-2"></i>Clear All Inputs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentSet = 1;
+        let boothData = {};
+        let totalSets = 3;
+        
+        // Booth ranges for each set
+        const boothRanges = {
+            1: { start: 1, end: 14, next: '15-28' },
+            2: { start: 15, end: 28, next: '29-42' },
+            3: { start: 29, end: 42, next: 'Complete' }
+        };
+        
+        function initializeBoothGrid() {
+            const grid = document.getElementById('booth-grid');
+            const range = boothRanges[currentSet];
+            let html = '';
+            
+            for (let boothNum = range.start; boothNum <= range.end; boothNum++) {
+                html += `
+                    <div class="booth-row" id="booth-${boothNum}">
+                        <div class="booth-number">${boothNum}</div>
+                        <div class="booth-inputs">
+                            <div class="party-row">
+                                <div class="party-label dmk">DMK</div>
+                                <input type="number" 
+                                       class="vote-input" 
+                                       id="dmk-${boothNum}" 
+                                       min="0" 
+                                       max="9999" 
+                                       placeholder="0" 
+                                       inputmode="numeric" 
+                                       pattern="[0-9]*"
+                                       autocomplete="off"
+                                       onchange="updateBoothTotal(${boothNum})" 
+                                       ontouchstart="focusInput(this)"
+                                       onfocus="selectInput(this)">
+                            </div>
+                            <div class="party-row">
+                                <div class="party-label admk">ADMK</div>
+                                <input type="number" 
+                                       class="vote-input" 
+                                       id="admk-${boothNum}" 
+                                       min="0" 
+                                       max="9999" 
+                                       placeholder="0" 
+                                       inputmode="numeric" 
+                                       pattern="[0-9]*"
+                                       autocomplete="off"
+                                       onchange="updateBoothTotal(${boothNum})" 
+                                       ontouchstart="focusInput(this)"
+                                       onfocus="selectInput(this)">
+                            </div>
+                            <div class="party-row">
+                                <div class="party-label bjp">BJP</div>
+                                <input type="number" 
+                                       class="vote-input" 
+                                       id="bjp-${boothNum}" 
+                                       min="0" 
+                                       max="9999" 
+                                       placeholder="0" 
+                                       inputmode="numeric" 
+                                       pattern="[0-9]*"
+                                       autocomplete="off"
+                                       onchange="updateBoothTotal(${boothNum})" 
+                                       ontouchstart="focusInput(this)"
+                                       onfocus="selectInput(this)">
+                            </div>
+                            <div class="party-row">
+                                <div class="party-label ntk">NTK</div>
+                                <input type="number" 
+                                       class="vote-input" 
+                                       id="ntk-${boothNum}" 
+                                       min="0" 
+                                       max="9999" 
+                                       placeholder="0" 
+                                       inputmode="numeric" 
+                                       pattern="[0-9]*"
+                                       autocomplete="off"
+                                       onchange="updateBoothTotal(${boothNum})" 
+                                       ontouchstart="focusInput(this)"
+                                       onfocus="selectInput(this)">
+                            </div>
+                            <div class="party-row">
+                                <div class="party-label others">Others</div>
+                                <input type="number" 
+                                       class="vote-input" 
+                                       id="others-${boothNum}" 
+                                       min="0" 
+                                       max="9999" 
+                                       placeholder="0" 
+                                       inputmode="numeric" 
+                                       pattern="[0-9]*"
+                                       autocomplete="off"
+                                       onchange="updateBoothTotal(${boothNum})" 
+                                       ontouchstart="focusInput(this)"
+                                       onfocus="selectInput(this)">
+                            </div>
+                            <div class="booth-total" id="total-${boothNum}">Total: 0 votes</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = html;
+            updateSetInfo();
+        }
+        
+        function updateSetInfo() {
+            const range = boothRanges[currentSet];
+            document.getElementById('set-title').textContent = `Booths ${range.start}-${range.end}`;
+            document.getElementById('progress-indicator').textContent = `Set ${currentSet}/${totalSets}`;
+            document.getElementById('next-range').textContent = range.next;
+            
+            if (currentSet === totalSets) {
+                document.getElementById('next-btn').style.display = 'none';
+            }
+        }
+        
+        function updateBoothTotal(boothNum) {
+            const dmk = parseInt(document.getElementById(`dmk-${boothNum}`).value) || 0;
+            const admk = parseInt(document.getElementById(`admk-${boothNum}`).value) || 0;
+            const bjp = parseInt(document.getElementById(`bjp-${boothNum}`).value) || 0;
+            const ntk = parseInt(document.getElementById(`ntk-${boothNum}`).value) || 0;
+            const others = parseInt(document.getElementById(`others-${boothNum}`).value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            document.getElementById(`total-${boothNum}`).textContent = `Total: ${total} votes`;
+            
+            // Store booth data
+            boothData[boothNum] = { dmk, admk, bjp, ntk, others, total };
+            
+            updateGrandTotals();
+        }
+        
+        // Mobile input focus functions
+        function focusInput(element) {
+            setTimeout(() => {
+                element.focus();
+                element.select();
+            }, 100);
+        }
+        
+        function selectInput(element) {
+            element.select();
+        }
+        
+        // Prevent zoom on iOS when focusing inputs
+        function preventZoom() {
+            document.addEventListener('touchstart', function(event) {
+                if (event.target.matches('.vote-input')) {
+                    event.target.style.fontSize = '16px';
+                }
+            });
+        }
+        
+        function updateGrandTotals() {
+            let totalVotes = 0;
+            let completedBooths = 0;
+            let dmkTotal = 0, admkTotal = 0, bjpTotal = 0, ntkTotal = 0, othersTotal = 0;
+            
+            const range = boothRanges[currentSet];
+            for (let boothNum = range.start; boothNum <= range.end; boothNum++) {
+                if (boothData[boothNum]) {
+                    const booth = boothData[boothNum];
+                    if (booth.total > 0) {
+                        completedBooths++;
+                        totalVotes += booth.total;
+                        dmkTotal += booth.dmk;
+                        admkTotal += booth.admk;
+                        bjpTotal += booth.bjp;
+                        ntkTotal += booth.ntk;
+                        othersTotal += booth.others;
+                    }
+                }
+            }
+            
+            const avgVotes = completedBooths > 0 ? Math.round(totalVotes / completedBooths) : 0;
+            
+            document.getElementById('total-votes').textContent = totalVotes;
+            document.getElementById('completed-booths').textContent = completedBooths;
+            document.getElementById('avg-votes').textContent = avgVotes;
+            
+            document.getElementById('dmk-total').textContent = dmkTotal;
+            document.getElementById('admk-total').textContent = admkTotal;
+            document.getElementById('bjp-total').textContent = bjpTotal;
+            document.getElementById('ntk-total').textContent = ntkTotal;
+            document.getElementById('others-total').textContent = othersTotal;
+        }
+        
+        function saveCurrentSet() {
+            const range = boothRanges[currentSet];
+            let hasData = false;
+            let totalVotes = 0;
+            
+            // Check if any booth has data
+            for (let boothNum = range.start; boothNum <= range.end; boothNum++) {
+                if (boothData[boothNum] && boothData[boothNum].total > 0) {
+                    hasData = true;
+                    totalVotes += boothData[boothNum].total;
+                }
+            }
+            
+            if (!hasData) {
+                alert('தயவுசெய்து குறைந்தது ஒரு booth-க்கு votes enter செய்யவும்');
+                return;
+            }
+            
+            // Show loading state
+            const saveBtn = document.querySelector('.btn-save');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+            saveBtn.disabled = true;
+            
+            // Prepare data for AJAX
+            const saveData = {
+                booth_set: currentSet,
+                booth_data: boothData,
+                total_votes: totalVotes
+            };
+            
+            // Get CSRF token
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Make AJAX call
+            fetch('/api/mobile/save-booth-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showSuccessMessage(`✅ Set ${currentSet} saved! Total votes: ${data.total_votes}`);
+                    
+                    // Show next button if not last set
+                    if (currentSet < totalSets) {
+                        document.getElementById('next-btn').style.display = 'block';
+                    }
+                    
+                    // Update button to success state
+                    saveBtn.innerHTML = '<i class="fas fa-check me-2"></i>Saved Successfully';
+                    saveBtn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                    
+                    setTimeout(() => {
+                        saveBtn.innerHTML = originalText;
+                        saveBtn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                        saveBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    alert('Error saving data: ' + data.error);
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Connection error. Please try again.');
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            });
+        }
+        
+        function nextBoothSet() {
+            if (currentSet < totalSets) {
+                currentSet++;
+                initializeBoothGrid();
+                
+                // Hide next button until this set is saved
+                document.getElementById('next-btn').style.display = 'none';
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+                
+                showSuccessMessage(`பூத் set ${currentSet} loaded successfully!`);
+            }
+        }
+        
+        function clearAllInputs() {
+            if (confirm('அனைத்து inputs-ஐ clear செய்ய விரும்புகிறீர்களா?')) {
+                const range = boothRanges[currentSet];
+                for (let boothNum = range.start; boothNum <= range.end; boothNum++) {
+                    ['dmk', 'admk', 'bjp', 'ntk', 'others'].forEach(party => {
+                        const input = document.getElementById(`${party}-${boothNum}`);
+                        if (input) input.value = '';
+                    });
+                    document.getElementById(`total-${boothNum}`).textContent = 'Total: 0 votes';
+                    delete boothData[boothNum];
+                }
+                updateGrandTotals();
+                showSuccessMessage('அனைத்து inputs cleared successfully!');
+            }
+        }
+        
+        function showSuccessMessage(message) {
+            const messageDiv = document.getElementById('success-message');
+            const textSpan = document.getElementById('success-text');
+            textSpan.textContent = message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup CSRF token for AJAX requests
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Initialize mobile optimizations
+            preventZoom();
+            
+            // Set CSRF token for all AJAX requests
+            if (window.jQuery) {
+                $.ajaxSetup({
+                    beforeSend: function(xhr, settings) {
+                        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                            xhr.setRequestHeader("X-CSRFToken", csrfToken);
+                        }
+                    }
+                });
+            }
+            
+            // Function to check if HTTP method is safe
+            function csrfSafeMethod(method) {
+                return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+            }
+            
+            initializeBoothGrid();
+            
+            // Android-specific optimizations
+            document.addEventListener('touchstart', function() {}, {passive: true});
+            
+            // Prevent zoom on input focus
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.fontSize = '18px';
+                });
+            });
+            
+            // Disable context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>

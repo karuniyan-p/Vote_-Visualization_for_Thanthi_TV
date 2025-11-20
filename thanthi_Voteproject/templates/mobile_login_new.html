@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Thanthi TV Mobile Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .brand-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        
+        .logo-container {
+            background: rgba(255,255,255,0.1);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .logo-icon {
+            font-size: 35px;
+            color: white;
+        }
+        
+        .brand-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .brand-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .brand-tagline {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .login-subtitle {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+            display: block;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 18px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+        }
+        
+        .form-input:focus {
+            border-color: #007bff;
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 18px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(45deg, #6f42c1, #007bff);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 123, 255, 0.3);
+        }
+        
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .login-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .username-examples {
+            background: #e7f3ff;
+            border: 1px solid #007bff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .examples-title {
+            font-weight: 600;
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .example-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .example-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .example-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .example-username {
+            font-family: monospace;
+            color: #007bff;
+            font-size: 12px;
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(45deg, #dc3545, #e83e8c);
+            color: white;
+            border: none;
+        }
+        
+        .alert-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+        }
+        
+        .footer-info {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            padding: 20px;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        
+        .footer-link {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .footer-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+        
+        .footer-text {
+            font-size: 12px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Android specific optimizations */
+        @media screen and (max-device-width: 480px) {
+            .form-input {
+                font-size: 20px;
+                padding: 20px;
+            }
+            
+            .login-btn {
+                padding: 22px;
+                font-size: 20px;
+            }
+            
+            .brand-title {
+                font-size: 30px;
+            }
+            
+            .login-title {
+                font-size: 26px;
+            }
+        }
+        
+        /* Hide form when soft keyboard appears */
+        @media screen and (max-height: 500px) {
+            .username-examples {
+                display: none;
+            }
+            
+            .footer-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Brand Header -->
+        <div class="brand-header">
+            <div class="logo-container">
+                <i class="fas fa-tv logo-icon"></i>
+            </div>
+            <h1 class="brand-title">Thanthi TV</h1>
+            <div class="brand-subtitle">Election Reporting System</div>
+            <div class="brand-tagline">Mobile Reporter Dashboard</div>
+        </div>
+        
+        <!-- Login Card -->
+        <div class="login-card">
+            <div class="login-header">
+                <h2 class="login-title">Reporter Login</h2>
+                <p class="login-subtitle">வணக்கம்! உங்கள் constituency username மற்றும் password enter செய்யவும்</p>
+            </div>
+            
+            <!-- Error Messages -->
+            {% if error_message %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ error_message }}
+                </div>
+            {% endif %}
+            
+            <!-- Success Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Login Form -->
+            <form method="post" id="login-form">
+                {% csrf_token %}
+                
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user me-2"></i>Constituency Username
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               name="username" 
+                               class="form-input" 
+                               placeholder="உங்கள் constituency name enter செய்யவும்"
+                               required 
+                               autocomplete="username"
+                               autocapitalize="off"
+                               spellcheck="false"
+                               id="username-input">
+                        <i class="fas fa-map-marker-alt input-icon"></i>
+                    </div>
+                </div>
+                
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock me-2"></i>Password
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="password" 
+                               name="password" 
+                               class="form-input" 
+                               placeholder="Default: 123"
+                               required
+                               autocomplete="current-password"
+                               id="password-input">
+                        <i class="fas fa-key input-icon"></i>
+                    </div>
+                </div>
+                
+                <!-- Login Button -->
+                <button type="submit" class="login-btn" id="login-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Login to Dashboard
+                </button>
+            </form>
+            
+            <!-- Username Examples -->
+            <div class="username-examples">
+                <div class="examples-title">
+                    <i class="fas fa-info-circle me-2"></i>Username Examples:
+                </div>
+                
+                <div class="example-item" onclick="fillUsername('Arkonam')">
+                    <span class="example-name">Arkonam</span>
+                    <span class="example-username">Arkonam</span>
+                </div>
+                
+                <div class="example-item" onclick="fillUsername('Tiruvallur')">
+                    <span class="example-name">Tiruvallur</span>
+                    <span class="example-username">Tiruvallur</span>
+                </div>
+                
+                <div class="example-item" onclick="fillUsername('Chennai Central')">
+                    <span class="example-name">Chennai Central</span>
+                    <span class="example-username">Chennai Central</span>
+                </div>
+                
+                <div class="example-item" onclick="fillUsername('Madurai Central')">
+                    <span class="example-name">Madurai Central</span>
+                    <span class="example-username">Madurai Central</span>
+                </div>
+                
+                <div style="text-align: center; margin-top: 10px; font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-hand-pointer me-1"></i>Tap any example to auto-fill
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer Info -->
+        <div class="footer-info">
+            <div class="footer-links">
+                <a href="/android-test/" class="footer-link">
+                    <i class="fas fa-mobile-alt me-2"></i>
+                    Test
+                </a>
+                <a href="#" class="footer-link" onclick="showHelp()">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Help
+                </a>
+                <a href="#" class="footer-link" onclick="showInfo()">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Info
+                </a>
+            </div>
+            
+            <div class="footer-text">
+                <strong>Secure Mobile Access</strong><br>
+                Tamil Nadu Election Reporting System<br>
+                Optimized for Android devices
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillUsername(username) {
+            const input = document.getElementById('username-input');
+            input.value = username;
+            input.focus();
+            
+            // Visual feedback
+            const item = event.target.closest('.example-item');
+            item.style.background = '#007bff';
+            item.style.color = 'white';
+            
+            setTimeout(() => {
+                item.style.background = 'white';
+                item.style.color = '';
+            }, 300);
+        }
+        
+        function showHelp() {
+            alert(`🔹 Username: உங்கள் constituency name\n🔹 Password: Default "123"\n🔹 Login பின் dashboard access கிடைக்கும்\n🔹 Vote entry options available\n🔹 Mobile optimized interface`);
+        }
+        
+        function showInfo() {
+            alert(`📱 Thanthi TV Mobile Reporter\n\n✅ Android optimized\n✅ Touch friendly interface\n✅ Secure login system\n✅ Real-time vote entry\n✅ 220 constituencies supported\n\nDeveloped for field reporters`);
+        }
+        
+        // Form handling
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            const btn = document.getElementById('login-btn');
+            const username = document.getElementById('username-input').value.trim();
+            const password = document.getElementById('password-input').value.trim();
+            
+            if (!username || !password) {
+                e.preventDefault();
+                alert('தயவுசெய்து username மற்றும் password enter செய்யவும்');
+                return;
+            }
+            
+            // Show loading state
+            btn.innerHTML = '<div class="loading-spinner"></div>Logging in...';
+            btn.disabled = true;
+            
+            // Re-enable button after timeout (in case of error)
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Login to Dashboard';
+                btn.disabled = false;
+            }, 5000);
+        });
+        
+        // Android optimizations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prevent zoom on input focus
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                });
+                
+                input.addEventListener('blur', function() {
+                    document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+                });
+            });
+            
+            // Disable context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Auto-focus username on desktop/larger screens
+            if (window.innerWidth > 768) {
+                document.getElementById('username-input').focus();
+            }
+            
+            // Touch feedback for interactive elements
+            const interactiveElements = document.querySelectorAll('.example-item, .footer-link, .login-btn');
+            interactiveElements.forEach(element => {
+                element.addEventListener('touchstart', function() {
+                    this.style.transform = 'scale(0.98)';
+                    this.style.opacity = '0.8';
+                });
+                
+                element.addEventListener('touchend', function() {
+                    setTimeout(() => {
+                        this.style.transform = '';
+                        this.style.opacity = '';
+                    }, 150);
+                });
+                
+                element.addEventListener('touchcancel', function() {
+                    this.style.transform = '';
+                    this.style.opacity = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

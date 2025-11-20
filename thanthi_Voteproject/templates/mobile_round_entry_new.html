@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Mobile Round Entry - Thanthi TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .mobile-container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header-bar {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            margin: 0 15px;
+        }
+        
+        .header-title h6 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header-title small {
+            opacity: 0.9;
+            font-size: 12px;
+        }
+        
+        .round-indicator {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .round-selector-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            padding: 15px 20px;
+        }
+        
+        .card-header h6 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .round-grid {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .round-btn {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .round-btn:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        
+        .round-btn.selected {
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+        
+        .round-btn.disabled {
+            background: #f8f9fa;
+            color: #6c757d;
+            border-color: #dee2e6;
+            cursor: not-allowed;
+        }
+        
+        .round-btn.readonly {
+            background: linear-gradient(45deg, #dc3545, #e83e8c);
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        .round-btn i {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .round-status {
+            padding: 15px 20px;
+            margin: 0 20px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-manual {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-readonly {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .entry-form-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .form-header {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .form-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .editable-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .form-body {
+            padding: 20px;
+        }
+        
+        .party-input-group {
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid;
+        }
+        
+        .party-input-group.dmk { border-left-color: #ff9800; }
+        .party-input-group.admk { border-left-color: #4caf50; }
+        .party-input-group.bjp { border-left-color: #ff5722; }
+        .party-input-group.ntk { border-left-color: #9c27b0; }
+        .party-input-group.others { border-left-color: #607d8b; }
+        
+        .party-label {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .party-label.dmk { color: #ff9800; }
+        .party-label.admk { color: #4caf50; }
+        .party-label.bjp { color: #ff5722; }
+        .party-label.ntk { color: #9c27b0; }
+        .party-label.others { color: #607d8b; }
+        
+        .party-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .party-icon.dmk { background: #ff9800; }
+        .party-icon.admk { background: #4caf50; }
+        .party-icon.bjp { background: #ff5722; }
+        .party-icon.ntk { background: #9c27b0; }
+        .party-icon.others { background: #607d8b; }
+        
+        .vote-input {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 20px;
+            text-align: center;
+            width: 100%;
+            background: white;
+            font-weight: 600;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+            /* Mobile optimization */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            -webkit-user-select: text;
+            user-select: text;
+            min-height: 48px; /* Touch target size */
+        }
+        
+        .vote-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+            -webkit-user-select: auto;
+            user-select: auto;
+            background: #f8f9ff;
+            transform: scale(1.02);
+            border-width: 3px;
+        }
+        
+        .total-display {
+            background: linear-gradient(45deg, #17a2b8, #007bff);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-save {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background: linear-gradient(45deg, #20c997, #17a2b8);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: linear-gradient(45deg, #fd7e14, #dc3545);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3);
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .summary-header {
+            background: linear-gradient(45deg, #6f42c1, #007bff);
+            color: white;
+            padding: 15px 20px;
+        }
+        
+        .summary-body {
+            padding: 20px;
+        }
+        
+        .round-summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .round-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .round-number {
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        
+        .round-type {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .type-manual {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .type-booth {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .round-votes {
+            font-weight: 700;
+            font-size: 18px;
+            color: #007bff;
+        }
+        
+        .grand-total {
+            background: linear-gradient(45deg, #007bff, #6f42c1);
+            color: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .success-message {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Android optimizations */
+        @media screen and (max-device-width: 480px) {
+            .vote-input {
+                font-size: 22px;
+                padding: 18px;
+            }
+            
+            .action-btn {
+                padding: 20px;
+                font-size: 20px;
+            }
+            
+            .round-btn {
+                min-height: 80px;
+                font-size: 16px;
+            }
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* Hide number input spinners */
+        .vote-input::-webkit-outer-spin-button,
+        .vote-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header Bar -->
+        <div class="header-bar">
+            <a href="/mobile-dashboard/" class="back-btn">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+            <div class="header-title">
+                <h6>Round Entry</h6>
+                <small>{{ constituency.name }}</small>
+            </div>
+            <div class="round-indicator" id="round-indicator">
+                No Round
+            </div>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="success-message" style="display: none;" class="mx-3 mt-3">
+            <div class="success-message">
+                <i class="fas fa-check-circle me-2"></i>
+                <span id="success-text">Round saved successfully!</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Round Selector -->
+            <div class="round-selector-card">
+                <div class="card-header">
+                    <h6><i class="fas fa-list-ol me-2"></i>Select Round</h6>
+                </div>
+                
+                <div class="round-grid" id="round-grid">
+                    <!-- Round buttons will be generated here -->
+                </div>
+                
+                <div id="round-status" style="display: none;">
+                    <!-- Status will be shown here -->
+                </div>
+            </div>
+            
+            <!-- Entry Form -->
+            <div class="entry-form-card" id="entry-form" style="display: none;">
+                <div class="form-header">
+                    <h6 class="form-title">Round <span id="current-round">1</span> Entry</h6>
+                    <div class="editable-badge">Editable</div>
+                </div>
+                
+                <div class="form-body">
+                    <!-- DMK Input -->
+                    <div class="party-input-group dmk">
+                        <div class="party-label dmk">
+                            <div class="party-icon dmk">D</div>
+                            DMK
+                        </div>
+                        <input type="number" 
+                               class="vote-input" 
+                               id="dmk-votes" 
+                               min="0" 
+                               max="99999" 
+                               placeholder="0" 
+                               inputmode="numeric" 
+                               pattern="[0-9]*"
+                               autocomplete="off"
+                               onchange="calculateTotal()" 
+                               ontouchstart="focusInput(this)"
+                               onfocus="selectInput(this)">
+                    </div>
+                    
+                    <!-- ADMK Input -->
+                    <div class="party-input-group admk">
+                        <div class="party-label admk">
+                            <div class="party-icon admk">A</div>
+                            ADMK
+                        </div>
+                        <input type="number" 
+                               class="vote-input" 
+                               id="admk-votes" 
+                               min="0" 
+                               max="99999" 
+                               placeholder="0" 
+                               inputmode="numeric" 
+                               pattern="[0-9]*"
+                               autocomplete="off"
+                               onchange="calculateTotal()" 
+                               ontouchstart="focusInput(this)"
+                               onfocus="selectInput(this)">
+                    </div>
+                    
+                    <!-- BJP Input -->
+                    <div class="party-input-group bjp">
+                        <div class="party-label bjp">
+                            <div class="party-icon bjp">B</div>
+                            BJP
+                        </div>
+                        <input type="number" 
+                               class="vote-input" 
+                               id="bjp-votes" 
+                               min="0" 
+                               max="99999" 
+                               placeholder="0" 
+                               inputmode="numeric" 
+                               pattern="[0-9]*"
+                               autocomplete="off"
+                               onchange="calculateTotal()" 
+                               ontouchstart="focusInput(this)"
+                               onfocus="selectInput(this)">
+                    </div>
+                    
+                    <!-- NTK Input -->
+                    <div class="party-input-group ntk">
+                        <div class="party-label ntk">
+                            <div class="party-icon ntk">N</div>
+                            NTK
+                        </div>
+                        <input type="number" 
+                               class="vote-input" 
+                               id="ntk-votes" 
+                               min="0" 
+                               max="99999" 
+                               placeholder="0" 
+                               inputmode="numeric" 
+                               pattern="[0-9]*"
+                               autocomplete="off"
+                               onchange="calculateTotal()" 
+                               ontouchstart="focusInput(this)"
+                               onfocus="selectInput(this)">
+                    </div>
+                    
+                    <!-- Others Input -->
+                    <div class="party-input-group others">
+                        <div class="party-label others">
+                            <div class="party-icon others">O</div>
+                            Others
+                        </div>
+                        <input type="number" 
+                               class="vote-input" 
+                               id="others-votes" 
+                               min="0" 
+                               max="99999" 
+                               placeholder="0" 
+                               inputmode="numeric" 
+                               pattern="[0-9]*"
+                               autocomplete="off"
+                               onchange="calculateTotal()" 
+                               ontouchstart="focusInput(this)"
+                               onfocus="selectInput(this)">
+                    </div>
+                    
+                    <!-- Total Display -->
+                    <div class="total-display" id="total-display">
+                        Total: 0 votes
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <button class="action-btn btn-save" onclick="saveRoundEntry()">
+                        <i class="fas fa-save me-2"></i>Save Round <span id="save-round">1</span>
+                    </button>
+                    
+                    <button class="action-btn btn-clear" onclick="clearForm()">
+                        <i class="fas fa-eraser me-2"></i>Clear Form
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Existing Rounds Summary -->
+            <div class="summary-card" id="summary-card">
+                <div class="summary-header">
+                    <h6><i class="fas fa-chart-bar me-2"></i>Existing Rounds</h6>
+                </div>
+                
+                <div class="summary-body" id="summary-body">
+                    <div class="text-center text-muted" style="padding: 20px;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No rounds entered yet
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let selectedRound = null;
+        let roundData = {};
+        
+        function generateRoundButtons() {
+            const container = document.getElementById('round-grid');
+            let html = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const isAvailable = !roundData[i] || (roundData[i] && roundData[i].isManual);
+                const isReadOnly = roundData[i] && roundData[i].boothSet;
+                
+                let className = 'round-btn';
+                let icon = 'fas fa-edit';
+                
+                if (isReadOnly) {
+                    className += ' readonly';
+                    icon = 'fas fa-lock';
+                } else if (roundData[i]) {
+                    className += ' manual';
+                    icon = 'fas fa-edit';
+                }
+                
+                html += `
+                    <div class="${className}" onclick="selectRound(${i})" id="round-btn-${i}">
+                        <i class="${icon}"></i>
+                        Round ${i}
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        function selectRound(roundNumber) {
+            // Remove previous selection
+            document.querySelectorAll('.round-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Check if round is from booth entry (readonly)
+            if (roundData[roundNumber] && roundData[roundNumber].boothSet) {
+                showReadOnlyStatus(roundNumber);
+                document.getElementById('entry-form').style.display = 'none';
+                return;
+            }
+            
+            // Select new round
+            selectedRound = roundNumber;
+            document.getElementById(`round-btn-${roundNumber}`).classList.add('selected');
+            document.getElementById('round-indicator').textContent = `Round ${roundNumber}`;
+            
+            // Show entry form
+            showEntryForm(roundNumber);
+            
+            // Load existing data if available
+            if (roundData[roundNumber]) {
+                loadRoundData(roundNumber);
+                showManualStatus(roundNumber);
+            } else {
+                clearForm();
+                showAvailableStatus(roundNumber);
+            }
+        }
+        
+        function showEntryForm(roundNumber) {
+            document.getElementById('entry-form').style.display = 'block';
+            document.getElementById('current-round').textContent = roundNumber;
+            document.getElementById('save-round').textContent = roundNumber;
+            
+            // Scroll to form
+            document.getElementById('entry-form').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        
+        function showAvailableStatus(roundNumber) {
+            const statusDiv = document.getElementById('round-status');
+            statusDiv.innerHTML = `
+                <div class="round-status status-available">
+                    <i class="fas fa-edit me-2"></i>
+                    Round ${roundNumber} available for manual entry
+                </div>
+            `;
+            statusDiv.style.display = 'block';
+        }
+        
+        function showManualStatus(roundNumber) {
+            const statusDiv = document.getElementById('round-status');
+            statusDiv.innerHTML = `
+                <div class="round-status status-manual">
+                    <i class="fas fa-edit me-2"></i>
+                    Round ${roundNumber} - Manual Entry (Editable)
+                </div>
+            `;
+            statusDiv.style.display = 'block';
+        }
+        
+        function showReadOnlyStatus(roundNumber) {
+            const roundInfo = roundData[roundNumber];
+            const statusDiv = document.getElementById('round-status');
+            statusDiv.innerHTML = `
+                <div class="round-status status-readonly">
+                    <i class="fas fa-lock me-2"></i>
+                    <strong>Read Only:</strong> Round ${roundNumber} data comes from booth entry 
+                    (Booths ${roundInfo.boothRange}). Manual editing not allowed.
+                </div>
+            `;
+            statusDiv.style.display = 'block';
+        }
+        
+        function loadRoundData(roundNumber) {
+            const data = roundData[roundNumber];
+            document.getElementById('dmk-votes').value = data.dmk || 0;
+            document.getElementById('admk-votes').value = data.admk || 0;
+            document.getElementById('bjp-votes').value = data.bjp || 0;
+            document.getElementById('ntk-votes').value = data.ntk || 0;
+            document.getElementById('others-votes').value = data.others || 0;
+            calculateTotal();
+        }
+        
+        function calculateTotal() {
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            document.getElementById('total-display').textContent = `Total: ${total} votes`;
+        }
+        
+        // Mobile input focus functions
+        function focusInput(element) {
+            setTimeout(() => {
+                element.focus();
+                element.select();
+            }, 100);
+        }
+        
+        function selectInput(element) {
+            element.select();
+        }
+        
+        // Prevent zoom on iOS when focusing inputs
+        function preventZoom() {
+            document.addEventListener('touchstart', function(event) {
+                if (event.target.matches('.vote-input')) {
+                    event.target.style.fontSize = '20px';
+                }
+            });
+        }
+        
+        function saveRoundEntry() {
+            if (!selectedRound) {
+                alert('தயவுசெய்து round தேர்ந்தெடுக்கவும்');
+                return;
+            }
+            
+            const dmk = parseInt(document.getElementById('dmk-votes').value) || 0;
+            const admk = parseInt(document.getElementById('admk-votes').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-votes').value) || 0;
+            const ntk = parseInt(document.getElementById('ntk-votes').value) || 0;
+            const others = parseInt(document.getElementById('others-votes').value) || 0;
+            
+            const total = dmk + admk + bjp + ntk + others;
+            
+            if (total === 0) {
+                alert('தயவுசெய்து குறைந்தது ஒரு party-க்கு votes enter செய்யவும்');
+                return;
+            }
+            
+            // Show loading state
+            const saveBtn = document.querySelector('.btn-save');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+            saveBtn.disabled = true;
+            
+            // Prepare data for AJAX
+            const saveData = {
+                round_number: selectedRound,
+                round_data: {
+                    dmk: dmk,
+                    admk: admk,
+                    bjp: bjp,
+                    ntk: ntk,
+                    others: others,
+                    total: total,
+                    isManual: true,
+                    entryTime: new Date().toLocaleString('ta-IN')
+                }
+            };
+            
+            // Get CSRF token
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Make AJAX call
+            fetch('/api/mobile/save-round-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Save round data locally
+                    roundData[selectedRound] = saveData.round_data;
+                    
+                    // Show success message
+                    showSuccessMessage(`✅ Round ${selectedRound} saved! Total: ${data.total_votes} votes`);
+                    
+                    // Update summary
+                    updateSummary();
+                    
+                    // Update round button
+                    generateRoundButtons();
+                    
+                    // Update status
+                    showManualStatus(selectedRound);
+                    
+                    // Update button to success state
+                    saveBtn.innerHTML = '<i class="fas fa-check me-2"></i>Saved Successfully';
+                    saveBtn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                    
+                    setTimeout(() => {
+                        saveBtn.innerHTML = originalText;
+                        saveBtn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                        saveBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    alert('Error saving data: ' + data.error);
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Connection error. Please try again.');
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            });
+        }
+        
+        function clearForm() {
+            document.getElementById('dmk-votes').value = '';
+            document.getElementById('admk-votes').value = '';
+            document.getElementById('bjp-votes').value = '';
+            document.getElementById('ntk-votes').value = '';
+            document.getElementById('others-votes').value = '';
+            document.getElementById('total-display').textContent = 'Total: 0 votes';
+        }
+        
+        function updateSummary() {
+            const summaryBody = document.getElementById('summary-body');
+            
+            if (Object.keys(roundData).length === 0) {
+                summaryBody.innerHTML = `
+                    <div class="text-center text-muted" style="padding: 20px;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No rounds entered yet
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            let grandTotal = 0;
+            
+            for (let roundNum in roundData) {
+                const round = roundData[roundNum];
+                grandTotal += round.total;
+                
+                const typeClass = round.isManual ? 'type-manual' : 'type-booth';
+                const typeText = round.isManual ? 'Manual' : 'Booth Entry';
+                
+                html += `
+                    <div class="round-summary-item">
+                        <div class="round-info">
+                            <div class="round-number">${roundNum}</div>
+                            <div>
+                                <strong>Round ${roundNum}</strong>
+                                <span class="round-type ${typeClass}">${typeText}</span>
+                                ${round.boothRange ? `<br><small class="text-muted">Booths: ${round.boothRange}</small>` : ''}
+                            </div>
+                        </div>
+                        <div class="round-votes">${round.total}</div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="grand-total">
+                    <h6 class="mb-1"><i class="fas fa-trophy me-2"></i>Grand Total</h6>
+                    <h4 class="mb-0">${grandTotal} votes</h4>
+                </div>
+            `;
+            
+            summaryBody.innerHTML = html;
+        }
+        
+        function showSuccessMessage(message) {
+            const messageDiv = document.getElementById('success-message');
+            const textSpan = document.getElementById('success-text');
+            textSpan.textContent = message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup CSRF token for AJAX requests
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            
+            // Initialize mobile optimizations
+            preventZoom();
+            
+            // Set CSRF token for all AJAX requests
+            if (window.jQuery) {
+                $.ajaxSetup({
+                    beforeSend: function(xhr, settings) {
+                        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                            xhr.setRequestHeader("X-CSRFToken", csrfToken);
+                        }
+                    }
+                });
+            }
+            
+            // Function to check if HTTP method is safe
+            function csrfSafeMethod(method) {
+                return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+            }
+            
+            generateRoundButtons();
+            updateSummary();
+            
+            // Android-specific optimizations
+            document.addEventListener('touchstart', function() {}, {passive: true});
+            
+            // Prevent zoom on input focus
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.fontSize = '22px';
+                });
+            });
+            
+            // Disable context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Add touch feedback for round buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('round-btn')) {
+                    e.target.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        e.target.style.transform = '';
+                    }, 150);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standalone Dropdown Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Standalone Dropdown Test</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <label for="test-district" class="form-label">District</label>
+                <select class="form-select" id="test-district">
+                    <option value="">Select District</option>
+                    <option value="149">Ariyalur</option>
+                    <option value="150">Chengalpattu</option>
+                    <option value="151">Chennai</option>
+                    <option value="152">Coimbatore</option>
+                    <option value="153">Cuddalore</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="test-constituency" class="form-label">Constituency</label>
+                <select class="form-select" id="test-constituency">
+                    <option value="">Select Constituency</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <button class="btn btn-primary" onclick="testChennai()">Test Chennai (151)</button>
+            <button class="btn btn-secondary" onclick="testAriyalur()">Test Ariyalur (149)</button>
+        </div>
+        
+        <div class="mt-3">
+            <h5>Debug Log:</h5>
+            <pre id="debug-log" style="background: #f8f9fa; padding: 15px; border-radius: 5px; height: 300px; overflow-y: auto;"></pre>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const debugLog = document.getElementById('debug-log');
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.textContent += `[${timestamp}] ${message}\n`;
+            debugLog.scrollTop = debugLog.scrollHeight;
+            console.log(message);
+        }
+
+        function loadConstituenciesStandalone(districtId) {
+            const constituencySelect = document.getElementById('test-constituency');
+            
+            log(`Loading constituencies for district ${districtId}`);
+            
+            // Clear existing options
+            constituencySelect.innerHTML = '<option value="">Loading...</option>';
+            
+            const url = `/get-constituencies/?district_id=${districtId}`;
+            log(`Fetching from: ${url}`);
+            
+            fetch(url)
+                .then(response => {
+                    log(`Response status: ${response.status}`);
+                    log(`Response headers: ${JSON.stringify([...response.headers])}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text(); // Get as text first to see raw response
+                })
+                .then(textData => {
+                    log(`Raw response: ${textData.substring(0, 200)}...`);
+                    
+                    // Parse as JSON
+                    const data = JSON.parse(textData);
+                    log(`Parsed data type: ${typeof data}, Array: ${Array.isArray(data)}`);
+                    log(`Data length: ${data.length}`);
+                    
+                    // Clear loading message
+                    constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+                    
+                    if (Array.isArray(data) && data.length > 0) {
+                        log(`Processing ${data.length} constituencies`);
+                        data.forEach((constituency, index) => {
+                            log(`Adding constituency ${index + 1}: ${constituency.name} (ID: ${constituency.id})`);
+                            const option = document.createElement('option');
+                            option.value = constituency.id;
+                            option.textContent = constituency.name;
+                            constituencySelect.appendChild(option);
+                        });
+                        log('✅ All constituencies added successfully!');
+                    } else {
+                        log('❌ No constituencies found or data is not an array');
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No constituencies found';
+                        constituencySelect.appendChild(option);
+                    }
+                })
+                .catch(error => {
+                    log(`❌ Error: ${error.message}`);
+                    constituencySelect.innerHTML = '<option value="">Error loading</option>';
+                });
+        }
+
+        function testChennai() {
+            log('=== Testing Chennai (District ID: 151) ===');
+            loadConstituenciesStandalone(151);
+        }
+
+        function testAriyalur() {
+            log('=== Testing Ariyalur (District ID: 149) ===');
+            loadConstituenciesStandalone(149);
+        }
+
+        // Set up district change handler
+        document.getElementById('test-district').addEventListener('change', function() {
+            const districtId = this.value;
+            if (districtId) {
+                log(`=== District changed to ${districtId} ===`);
+                loadConstituenciesStandalone(districtId);
+            } else {
+                document.getElementById('test-constituency').innerHTML = '<option value="">Select Constituency</option>';
+                log('District cleared');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Standalone test page loaded');
+        });
+    </script>
+</body>
+</html>

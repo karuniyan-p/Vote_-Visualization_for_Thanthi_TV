@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load math_extras %}
+
+{% block title %}Results Summary - Tamil Nadu Vote Tracker{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-list-alt"></i> Overall Results Summary - மொத்த தேர்தல் முடிவுகள்</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Party-wise Summary -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h5><i class="fas fa-flag"></i> Party-wise Performance / கட்சிவாரி செயல்திறன்</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Party / கட்சி</th>
+                                            <th>Total Votes / மொத்த வாக்குகள்</th>
+                                            <th>Constituencies Contested / போட்டியிட்ட தொகுதிகள்</th>
+                                            <th>Seats Won / வென்ற இடங்கள்</th>
+                                            <th>Win Rate / வெற்றி விகிதம்</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for party, data in party_summary.items %}
+                                            <tr>
+                                                <td>
+                                                    <span class="badge" style="background-color: 
+                                                        {% if party == 'DMK' %}#FF0000
+                                                        {% elif party == 'AIADMK' %}#00FF00
+                                                        {% elif party == 'BJP' %}#FF9900
+                                                        {% elif party == 'TVK' %}#800080
+                                                        {% elif party == 'NTK' %}#FFD700
+                                                        {% elif party == 'INC' %}#19AAED
+                                                        {% else %}#6c757d{% endif %}">
+                                                        {{ party }}
+                                                    </span>
+                                                </td>
+                                                <td><strong>{{ data.total_votes|floatformat:0 }}</strong></td>
+                                                <td>{{ data.constituencies }}</td>
+                                                <td>
+                                                    <strong>{{ data.wins }}</strong>
+                                                    {% if data.wins > 0 %}
+                                                        <i class="fas fa-trophy text-warning"></i>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if data.constituencies > 0 %}
+                                                        {{ data.wins|div:data.constituencies|mul:100|floatformat:1 }}%
+                                                    {% else %}
+                                                        0%
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Constituency-wise Results -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5><i class="fas fa-map-marked-alt"></i> Constituency-wise Results / தொகுதிவாரி முடிவுகள்</h5>
+                            
+                            {% if constituencies_with_votes %}
+                                <div class="row">
+                                    {% for data in constituencies_with_votes %}
+                                        <div class="col-md-6 col-lg-4 mb-4">
+                                            <div class="card h-100">
+                                                <div class="card-header bg-info text-white">
+                                                    <h6 class="mb-0">
+                                                        <i class="fas fa-landmark"></i> 
+                                                        {{ data.constituency.name }}
+                                                    </h6>
+                                                    <small>{{ data.constituency.district.name }} - {{ data.constituency.constituency_type }}</small>
+                                                </div>
+                                                <div class="card-body">
+                                                    <!-- Winner -->
+                                                    <div class="d-flex align-items-center mb-3 p-2 bg-success text-white rounded">
+                                                        <i class="fas fa-crown me-2"></i>
+                                                        <div>
+                                                            <strong>{{ data.winner.candidate.name }}</strong><br>
+                                                            <small>{{ data.winner.candidate.party.short_name }} - {{ data.winner.vote_count|floatformat:0 }} votes ({{ data.winner.vote_percentage|floatformat:1 }}%)</small>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Other candidates -->
+                                                    {% for result in data.vote_results %}
+                                                        {% if not forloop.first %}
+                                                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                                                <div>
+                                                                    <small>{{ result.candidate.name }}</small><br>
+                                                                    <small class="text-muted">{{ result.candidate.party.short_name }}</small>
+                                                                </div>
+                                                                <div class="text-end">
+                                                                    <small><strong>{{ result.vote_count|floatformat:0 }}</strong></small><br>
+                                                                    <small class="text-muted">{{ result.vote_percentage|floatformat:1 }}%</small>
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    
+                                                    <!-- Stats -->
+                                                    <div class="mt-3 pt-2 border-top">
+                                                        <div class="row text-center">
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Total Votes</small><br>
+                                                                <strong>{{ data.total_votes|floatformat:0 }}</strong>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Candidates</small><br>
+                                                                <strong>{{ data.candidates_count }}</strong>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- View Details Button -->
+                                                    <div class="mt-3">
+                                                        <a href="{% url 'results' %}?constituency={{ data.constituency.id }}" 
+                                                           class="btn btn-sm btn-outline-primary w-100">
+                                                            <i class="fas fa-chart-pie"></i> View Charts
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    No vote data available yet. 
+                                    <a href="{% url 'vote_entry_form' %}" class="alert-link">Enter vote data</a> to see results.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Add some animation to the cards
+    $('.card').each(function(index) {
+        $(this).delay(index * 100).animate({opacity: 1}, 500);
+    }).css('opacity', 0);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Mobile Input Test - Thanthi TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --thanthi-red: #d32f2f;
+            --thanthi-dark: #b71c1c;
+            --thanthi-gold: #ffd700;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .test-input {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 18px;
+            text-align: center;
+            width: 100%;
+            background: white;
+            font-weight: 600;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            -webkit-user-select: text;
+            user-select: text;
+            min-height: 48px;
+            margin: 10px 0;
+        }
+        
+        .test-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+            -webkit-user-select: auto;
+            user-select: auto;
+            background: #f8f9ff;
+            transform: scale(1.02);
+            border-width: 3px;
+        }
+        
+        .test-input::-webkit-outer-spin-button,
+        .test-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .party-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .party-label {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .dmk { color: #e91e63; }
+        .admk { color: #4caf50; }
+        .bjp { color: #ff5722; }
+        .ntk { color: #9c27b0; }
+        .others { color: #607d8b; }
+        
+        .test-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 16px;
+            touch-action: manipulation;
+        }
+        
+        .test-btn:hover, .test-btn:active {
+            transform: scale(0.98);
+            color: white;
+        }
+        
+        .result-display {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-weight: 600;
+            text-align: center;
+            font-size: 18px;
+        }
+        
+        .thanthi-header {
+            text-align: center;
+            color: var(--thanthi-red);
+            margin-bottom: 30px;
+        }
+        
+        /* Android-specific optimizations */
+        @media screen and (max-device-width: 480px) {
+            .test-input {
+                font-size: 20px;
+                padding: 18px;
+                min-height: 52px;
+            }
+            
+            .test-btn {
+                padding: 18px;
+                font-size: 18px;
+                min-height: 55px;
+            }
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-success { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="thanthi-header">
+        <h2><i class="fas fa-tv me-2"></i>THANTHI TV</h2>
+        <h5>Mobile Input Test Page</h5>
+    </div>
+
+    <div class="test-container">
+        <h4><i class="fas fa-mobile-alt me-2"></i>Input Functionality Test</h4>
+        <p class="text-muted">Test whether you can enter numbers in the input fields below:</p>
+        
+        <div class="party-section">
+            <div class="party-label dmk">
+                <span class="status-indicator status-success"></span>DMK Votes Test
+            </div>
+            <input type="number" 
+                   class="test-input" 
+                   id="dmk-test" 
+                   min="0" 
+                   max="99999" 
+                   placeholder="Touch here and enter numbers" 
+                   inputmode="numeric" 
+                   pattern="[0-9]*"
+                   autocomplete="off"
+                   onchange="updateTest()" 
+                   ontouchstart="focusInput(this)"
+                   onfocus="selectInput(this)">
+        </div>
+        
+        <div class="party-section">
+            <div class="party-label admk">
+                <span class="status-indicator status-success"></span>ADMK Votes Test
+            </div>
+            <input type="number" 
+                   class="test-input" 
+                   id="admk-test" 
+                   min="0" 
+                   max="99999" 
+                   placeholder="Touch here and enter numbers" 
+                   inputmode="numeric" 
+                   pattern="[0-9]*"
+                   autocomplete="off"
+                   onchange="updateTest()" 
+                   ontouchstart="focusInput(this)"
+                   onfocus="selectInput(this)">
+        </div>
+        
+        <div class="party-section">
+            <div class="party-label bjp">
+                <span class="status-indicator status-success"></span>BJP Votes Test
+            </div>
+            <input type="number" 
+                   class="test-input" 
+                   id="bjp-test" 
+                   min="0" 
+                   max="99999" 
+                   placeholder="Touch here and enter numbers" 
+                   inputmode="numeric" 
+                   pattern="[0-9]*"
+                   autocomplete="off"
+                   onchange="updateTest()" 
+                   ontouchstart="focusInput(this)"
+                   onfocus="selectInput(this)">
+        </div>
+        
+        <div class="result-display" id="test-result">
+            Total Test Votes: 0
+        </div>
+        
+        <button class="test-btn" onclick="clearAllInputs()">
+            <i class="fas fa-eraser me-2"></i>Clear All Test Inputs
+        </button>
+        
+        <button class="test-btn" onclick="fillSampleData()">
+            <i class="fas fa-magic me-2"></i>Fill Sample Data
+        </button>
+    </div>
+
+    <div class="test-container">
+        <h4><i class="fas fa-cogs me-2"></i>Device Information</h4>
+        <div id="device-info">
+            <p><strong>User Agent:</strong> <span id="user-agent"></span></p>
+            <p><strong>Screen Size:</strong> <span id="screen-size"></span></p>
+            <p><strong>Touch Support:</strong> <span id="touch-support"></span></p>
+            <p><strong>Input Mode Support:</strong> <span id="inputmode-support"></span></p>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <h4><i class="fas fa-link me-2"></i>Navigation Links</h4>
+        <div class="row">
+            <div class="col-6">
+                <a href="/mobile/login/" class="test-btn text-decoration-none d-block text-center">
+                    <i class="fas fa-sign-in-alt me-2"></i>Mobile Login
+                </a>
+            </div>
+            <div class="col-6">
+                <a href="/mobile/booth-entry/" class="test-btn text-decoration-none d-block text-center">
+                    <i class="fas fa-vote-yea me-2"></i>Booth Entry
+                </a>
+            </div>
+            <div class="col-6">
+                <a href="/mobile/round-entry/" class="test-btn text-decoration-none d-block text-center">
+                    <i class="fas fa-chart-bar me-2"></i>Round Entry
+                </a>
+            </div>
+            <div class="col-6">
+                <a href="/csrf-test-demo/" class="test-btn text-decoration-none d-block text-center">
+                    <i class="fas fa-shield-alt me-2"></i>CSRF Test
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile input focus functions
+        function focusInput(element) {
+            setTimeout(() => {
+                element.focus();
+                element.select();
+            }, 100);
+        }
+        
+        function selectInput(element) {
+            element.select();
+        }
+        
+        // Update test results
+        function updateTest() {
+            const dmk = parseInt(document.getElementById('dmk-test').value) || 0;
+            const admk = parseInt(document.getElementById('admk-test').value) || 0;
+            const bjp = parseInt(document.getElementById('bjp-test').value) || 0;
+            
+            const total = dmk + admk + bjp;
+            document.getElementById('test-result').textContent = `Total Test Votes: ${total}`;
+            
+            if (total > 0) {
+                document.getElementById('test-result').style.background = '#d4edda';
+                document.getElementById('test-result').style.color = '#155724';
+            } else {
+                document.getElementById('test-result').style.background = '#e3f2fd';
+                document.getElementById('test-result').style.color = '#333';
+            }
+        }
+        
+        // Clear all inputs
+        function clearAllInputs() {
+            document.getElementById('dmk-test').value = '';
+            document.getElementById('admk-test').value = '';
+            document.getElementById('bjp-test').value = '';
+            updateTest();
+        }
+        
+        // Fill sample data
+        function fillSampleData() {
+            document.getElementById('dmk-test').value = '1500';
+            document.getElementById('admk-test').value = '1200';
+            document.getElementById('bjp-test').value = '800';
+            updateTest();
+        }
+        
+        // Prevent zoom on iOS when focusing inputs
+        function preventZoom() {
+            document.addEventListener('touchstart', function(event) {
+                if (event.target.matches('.test-input')) {
+                    event.target.style.fontSize = '20px';
+                }
+            });
+        }
+        
+        // Initialize device info
+        function initializeDeviceInfo() {
+            document.getElementById('user-agent').textContent = navigator.userAgent;
+            document.getElementById('screen-size').textContent = `${screen.width} x ${screen.height}`;
+            document.getElementById('touch-support').textContent = 'ontouchstart' in window ? 'Yes' : 'No';
+            
+            // Test inputmode support
+            const testInput = document.createElement('input');
+            testInput.setAttribute('inputmode', 'numeric');
+            const supportsInputMode = testInput.getAttribute('inputmode') === 'numeric';
+            document.getElementById('inputmode-support').textContent = supportsInputMode ? 'Yes' : 'No';
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            preventZoom();
+            initializeDeviceInfo();
+            updateTest();
+        });
+    </script>
+</body>
+</html>

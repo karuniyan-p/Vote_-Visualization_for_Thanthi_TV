@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load math_extras %}
+
+{% block title %}Batch Vote Entry - Thanthi TV{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/batch_entry.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-vote-yea me-2"></i>
+                        Batch Vote Entry System
+                        <span class="badge bg-light text-danger ms-2">LIVE</span>
+                    </h3>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Constituency Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="district" class="form-label fw-bold">Select District:</label>
+                            <select class="form-select form-select-lg" id="district" onchange="loadConstituencies()">
+                                <option value="">Choose District...</option>
+                                {% for district in districts %}
+                                    <option value="{{ district.id }}" {% if selected_constituency and selected_constituency.district.id == district.id %}selected{% endif %}>{{ district.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="constituency" class="form-label fw-bold">Select Constituency:</label>
+                            <select class="form-select form-select-lg" id="constituency" onchange="loadBatches()">
+                                <option value="">Choose Constituency...</option>
+                                {% if selected_constituency %}
+                                    <option value="{{ selected_constituency.id }}" selected>{{ selected_constituency.name }} ({{ selected_constituency.constituency_type }})</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    {% if selected_constituency %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Selected Constituency:</strong> {{ selected_constituency.name }} 
+                        <span class="badge bg-success ms-2">{{ selected_constituency.constituency_type }}</span>
+                        <span class="badge bg-primary ms-1">{{ selected_constituency.district.name }} District</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Batch Entry Form -->
+                    {% if batches_info %}
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="text-danger mb-3">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Counting Batches Progress
+                            </h4>
+                            
+                            <!-- Batch Selection -->
+                            <div class="row mb-4">
+                                {% for batch in batches_info|slice:":6" %}
+                                <div class="col-md-2 mb-2">
+                                    <button class="btn {% if batch.is_completed %}btn-success{% else %}btn-outline-danger{% endif %} w-100" 
+                                            onclick="selectBatch({{ batch.number }})">
+                                        Batch {{ batch.number }}
+                                        {% if batch.is_completed %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% endif %}
+                                        <br><small>Rounds {{ batch.start_round }}-{{ batch.end_round }}</small>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="row mb-4">
+                                {% for batch in batches_info|slice:"6:12" %}
+                                <div class="col-md-2 mb-2">
+                                    <button class="btn {% if batch.is_completed %}btn-success{% else %}btn-outline-danger{% endif %} w-100" 
+                                            onclick="selectBatch({{ batch.number }})">
+                                        Batch {{ batch.number }}
+                                        {% if batch.is_completed %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% endif %}
+                                        <br><small>Rounds {{ batch.start_round }}-{{ batch.end_round }}</small>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="row mb-4">
+                                {% for batch in batches_info|slice:"12:" %}
+                                <div class="col-md-2 mb-2">
+                                    <button class="btn {% if batch.is_completed %}btn-success{% else %}btn-outline-danger{% endif %} w-100" 
+                                            onclick="selectBatch({{ batch.number }})">
+                                        Batch {{ batch.number }}
+                                        {% if batch.is_completed %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% endif %}
+                                        <br><small>Rounds {{ batch.start_round }}-{{ batch.end_round }}</small>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Vote Entry Form -->
+                    <div id="batchEntryForm" style="display: none;">
+                        <div class="card border-warning">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Enter Batch Votes
+                                    <span id="batchTitle" class="badge bg-dark ms-2"></span>
+                                </h5>
+                            </div>
+                            
+                            <div class="card-body">
+                                <form method="post" id="voteForm">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="constituency" id="hiddenConstituency">
+                                    <input type="hidden" name="batch_number" id="hiddenBatchNumber">
+                                    
+                                    <div class="row" id="candidateInputs">
+                                        <!-- Candidate inputs will be loaded here -->
+                                    </div>
+                                    
+                                    <div class="row mt-4">
+                                        <div class="col-12 text-center">
+                                            <button type="submit" class="btn btn-danger btn-lg px-5">
+                                                <i class="fas fa-save me-2"></i>
+                                                Submit Batch Votes
+                                            </button>
+                                            <button type="button" class="btn btn-secondary btn-lg px-3 ms-3" onclick="clearForm()">
+                                                <i class="fas fa-eraser me-2"></i>
+                                                Clear
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+{% if messages %}
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    {% for message in messages %}
+    <div class="toast show align-items-center text-white {% if message.tags == 'success' %}bg-success{% elif message.tags == 'error' %}bg-danger{% else %}bg-warning{% endif %} border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                {{ message }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let selectedBatch = null;
+let candidates = [];
+
+function loadConstituencies() {
+    const districtId = document.getElementById('district').value;
+    const constituencySelect = document.getElementById('constituency');
+    
+    if (!districtId) {
+        constituencySelect.innerHTML = '<option value="">Choose Constituency...</option>';
+        return;
+    }
+    
+    // Show loading state
+    constituencySelect.innerHTML = '<option value="">Loading constituencies...</option>';
+    
+    fetch(`/get-constituencies/?district_id=${districtId}`)
+        .then(response => response.json())
+        .then(data => {
+            constituencySelect.innerHTML = '<option value="">Choose Constituency...</option>';
+            data.forEach(constituency => {
+                const option = document.createElement('option');
+                option.value = constituency.id;
+                option.textContent = `${constituency.name} (${constituency.constituency_type})`;
+                constituencySelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading constituencies:', error);
+            constituencySelect.innerHTML = '<option value="">Error loading constituencies</option>';
+        });
+}
+
+function loadBatches() {
+    const constituencyId = document.getElementById('constituency').value;
+    if (constituencyId) {
+        // Show loading indicator
+        console.log('Loading batches for constituency:', constituencyId);
+        window.location.href = `?constituency=${constituencyId}`;
+    } else {
+        // Hide batch sections if no constituency selected
+        const batchSections = document.querySelectorAll('.batch-section');
+        batchSections.forEach(section => section.style.display = 'none');
+    }
+}
+
+function selectBatch(batchNumber) {
+    selectedBatch = batchNumber;
+    document.getElementById('hiddenBatchNumber').value = batchNumber;
+    document.getElementById('hiddenConstituency').value = document.getElementById('constituency').value;
+    document.getElementById('batchTitle').textContent = `Batch ${batchNumber}`;
+    
+    // Load candidates for this constituency
+    loadCandidates();
+    
+    document.getElementById('batchEntryForm').style.display = 'block';
+}
+
+function loadCandidates() {
+    const constituencyId = document.getElementById('constituency').value;
+    
+    fetch(`/get-candidates/?constituency_id=${constituencyId}`)
+        .then(response => response.json())
+        .then(data => {
+            candidates = data;
+            displayCandidateInputs();
+        });
+}
+
+function displayCandidateInputs() {
+    const container = document.getElementById('candidateInputs');
+    container.innerHTML = '';
+    
+    candidates.forEach((candidate, index) => {
+        const partyColor = getPartyColor(candidate.party__short_name);
+        
+        container.innerHTML += `
+            <div class="col-md-6 mb-3">
+                <div class="card border-2" style="border-color: ${partyColor}!important;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="party-symbol me-3" style="background-color: ${partyColor}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                ${candidate.party__short_name.charAt(0)}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">${candidate.name}</h6>
+                                <small class="text-muted">${candidate.party__short_name}</small>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text">Votes</span>
+                            <input type="number" 
+                                   class="form-control form-control-lg" 
+                                   name="candidate_${candidate.id}_batch_votes" 
+                                   placeholder="Enter batch votes..."
+                                   min="0"
+                                   style="font-size: 1.2rem;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function getPartyColor(partyName) {
+    const colors = {
+        'DMK': '#E31E24',
+        'ADMK': '#136B4B', 
+        'BJP': '#FF9933',
+        'INC': '#19AAED',
+        'PMK': '#FFFF00',
+        'MDMK': '#FF0000',
+        'CPI': '#FF0000',
+        'CPM': '#CC0000',
+        'VCK': '#0000FF',
+        'AMMK': '#800080',
+        'NTK': '#FFA500',
+        'IND': '#808080'
+    };
+    return colors[partyName] || '#6c757d';
+}
+
+function clearForm() {
+    const inputs = document.querySelectorAll('input[type="number"]');
+    inputs.forEach(input => input.value = '');
+}
+
+// Auto-hide toasts after 5 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(toast => {
+        setTimeout(() => {
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.hide();
+        }, 5000);
+    });
+    
+    // Auto-load constituencies if district is pre-selected
+    const districtSelect = document.getElementById('district');
+    if (districtSelect.value) {
+        loadConstituencies();
+    }
+});
+</script>
+{% endblock %}

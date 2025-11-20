@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>CSRF Test Demo - Thanthi TV Election System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --thanthi-red: #d32f2f;
+            --thanthi-dark: #b71c1c;
+            --thanthi-gold: #ffd700;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            padding: 20px;
+        }
+        
+        .demo-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(45deg, var(--thanthi-red), var(--thanthi-dark));
+            color: white;
+            padding: 20px;
+            border: none;
+        }
+        
+        .test-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .test-section:last-child {
+            border-bottom: none;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-success { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-warning { background-color: #ffc107; }
+        
+        .test-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        
+        .thanthi-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .thanthi-logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--thanthi-red);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .csrf-info {
+            background: linear-gradient(45deg, #e3f2fd, #f3e5f5);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="thanthi-header">
+            <div class="thanthi-logo">
+                <i class="fas fa-tv me-2"></i>THANTHI TV
+            </div>
+            <h4 class="text-muted">Election Reporting System - CSRF Security Test</h4>
+        </div>
+
+        <div class="demo-card">
+            <div class="card-header">
+                <h3><i class="fas fa-shield-alt me-2"></i>CSRF Protection Status</h3>
+            </div>
+            <div class="test-section">
+                <h5><span class="status-indicator status-success"></span>System Status</h5>
+                <div class="csrf-info">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>CSRF Token:</strong><br>
+                            <small class="text-muted" id="csrf-token-display">{{ csrf_token }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Current URL:</strong><br>
+                            <small class="text-muted" id="current-url"></small>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <strong>Trusted Origins:</strong><br>
+                            <small class="text-success">✓ *.trycloudflare.com</small><br>
+                            <small class="text-success">✓ localhost domains</small>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Mobile Settings:</strong><br>
+                            <small class="text-success">✓ CSRF cookies configured</small><br>
+                            <small class="text-success">✓ API endpoints protected</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-card">
+            <div class="card-header">
+                <h3><i class="fas fa-mobile-alt me-2"></i>Mobile Interface Tests</h3>
+            </div>
+            <div class="test-section">
+                <h5>Quick Navigation Tests</h5>
+                <p class="text-muted">Test the mobile interfaces with CSRF protection:</p>
+                <button class="test-btn" onclick="testMobileLogin()">
+                    <i class="fas fa-sign-in-alt me-2"></i>Test Mobile Login
+                </button>
+                <button class="test-btn" onclick="testMobileDashboard()">
+                    <i class="fas fa-dashboard me-2"></i>Test Dashboard
+                </button>
+                <button class="test-btn" onclick="testBoothEntry()">
+                    <i class="fas fa-vote-yea me-2"></i>Test Booth Entry
+                </button>
+                <button class="test-btn" onclick="testRoundEntry()">
+                    <i class="fas fa-chart-bar me-2"></i>Test Round Entry
+                </button>
+            </div>
+            
+            <div class="test-section">
+                <h5>CSRF API Endpoint Tests</h5>
+                <p class="text-muted">Test the API endpoints with CSRF protection:</p>
+                <button class="test-btn" onclick="testBoothDataAPI()">
+                    <i class="fas fa-save me-2"></i>Test Booth Data API
+                </button>
+                <button class="test-btn" onclick="testRoundDataAPI()">
+                    <i class="fas fa-database me-2"></i>Test Round Data API
+                </button>
+                <div class="result-box" id="api-results" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="demo-card">
+            <div class="card-header">
+                <h3><i class="fas fa-instructions me-2"></i>Testing Instructions</h3>
+            </div>
+            <div class="test-section">
+                <h5>For Field Reporters (Android Mobile Testing):</h5>
+                <ol>
+                    <li><strong>Access the public URL:</strong><br>
+                        <code>https://loud-extension-participation-comprehensive.trycloudflare.com</code>
+                    </li>
+                    <li><strong>Login with constituency credentials:</strong><br>
+                        Username: <code>thiruvarur</code> (or any constituency)<br>
+                        Password: <code>123</code>
+                    </li>
+                    <li><strong>Test booth entry functionality:</strong><br>
+                        - Select booths 1-14<br>
+                        - Enter party votes<br>
+                        - Submit and verify CSRF protection works
+                    </li>
+                    <li><strong>Test round entry functionality:</strong><br>
+                        - Select rounds 1-3<br>
+                        - Enter party votes<br>
+                        - Submit and verify data saves properly
+                    </li>
+                </ol>
+            </div>
+            
+            <div class="test-section">
+                <h5>What was Fixed:</h5>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check-circle text-success me-2"></i>Added CSRF_TRUSTED_ORIGINS for Cloudflare tunnel domains</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i>Implemented CSRF meta tags in all mobile templates</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i>Created API endpoints with proper CSRF protection</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i>Updated AJAX calls to include CSRF tokens</li>
+                    <li><i class="fas fa-check-circle text-success me-2"></i>Configured mobile session and cookie settings</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="demo-card">
+            <div class="card-header">
+                <h3><i class="fas fa-link me-2"></i>Quick Access Links</h3>
+            </div>
+            <div class="test-section">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="/mobile/login/" class="btn btn-primary w-100">
+                            <i class="fas fa-mobile-alt me-2"></i>Mobile Login
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="/admin/" class="btn btn-secondary w-100">
+                            <i class="fas fa-cog me-2"></i>Admin Panel
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="/mobile/dashboard/" class="btn btn-success w-100">
+                            <i class="fas fa-dashboard me-2"></i>Dashboard
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="/" class="btn btn-info w-100">
+                            <i class="fas fa-home me-2"></i>Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Display current URL
+        document.getElementById('current-url').textContent = window.location.href;
+        
+        // Test functions
+        function testMobileLogin() {
+            window.open('/mobile/login/', '_blank');
+        }
+        
+        function testMobileDashboard() {
+            window.open('/mobile/dashboard/', '_blank');
+        }
+        
+        function testBoothEntry() {
+            window.open('/mobile/booth-entry/', '_blank');
+        }
+        
+        function testRoundEntry() {
+            window.open('/mobile/round-entry/', '_blank');
+        }
+        
+        function testBoothDataAPI() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const resultBox = document.getElementById('api-results');
+            resultBox.style.display = 'block';
+            resultBox.textContent = 'Testing Booth Data API...';
+            
+            const testData = {
+                booth_set: 1,
+                booth_data: {
+                    booth_1: { dmk: 100, admk: 80, bjp: 60, ntk: 40, others: 20 },
+                    booth_2: { dmk: 90, admk: 70, bjp: 50, ntk: 30, others: 10 }
+                }
+            };
+            
+            fetch('/api/mobile/save-booth-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify(testData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                resultBox.textContent = `✅ Booth Data API Test Result:\n${JSON.stringify(data, null, 2)}`;
+            })
+            .catch(error => {
+                resultBox.textContent = `❌ Booth Data API Test Error:\n${error.message}`;
+            });
+        }
+        
+        function testRoundDataAPI() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const resultBox = document.getElementById('api-results');
+            resultBox.style.display = 'block';
+            resultBox.textContent = 'Testing Round Data API...';
+            
+            const testData = {
+                round_number: 1,
+                round_data: {
+                    dmk: 1500,
+                    admk: 1200,
+                    bjp: 800,
+                    ntk: 500,
+                    others: 300,
+                    total: 4300,
+                    isManual: true,
+                    entryTime: new Date().toLocaleString('ta-IN')
+                }
+            };
+            
+            fetch('/api/mobile/save-round-data/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                },
+                body: JSON.stringify(testData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                resultBox.textContent = `✅ Round Data API Test Result:\n${JSON.stringify(data, null, 2)}`;
+            })
+            .catch(error => {
+                resultBox.textContent = `❌ Round Data API Test Error:\n${error.message}`;
+            });
+        }
+        
+        // Auto-refresh CSRF token display every 30 seconds
+        setInterval(() => {
+            const tokenElement = document.getElementById('csrf-token-display');
+            if (tokenElement) {
+                fetch('/csrf_token_endpoint/')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.csrf_token) {
+                            tokenElement.textContent = data.csrf_token;
+                        }
+                    })
+                    .catch(console.error);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
